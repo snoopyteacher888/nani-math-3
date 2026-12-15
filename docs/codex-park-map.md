@@ -92,7 +92,7 @@
 
 ## 給老師／接手的人
 
-- 圖放好後，轉成網頁用的檔案：`images/park/bg.webp`（寬 1000、高 1700）、`images/park/tXX.webp`（寬 400），再跑 `bash tools/sync.sh` 同步到四、五、六年級。
+- 圖放好後，轉成網頁用的檔案：`images/park/bg.webp`（2000×1250，橫式；13 塊草地的位置寫在 `js/park.js` 的 `LAWNS`）、`images/park/tXX.webp`（寬 400），再跑 `bash tools/sync.sh` 同步到四、五、六年級。
 - 程式（`js/park.js`）已經準備好：
   - 找得到圖就用圖；
   - 找不到就用現在的色塊地圖，所以可以一張一張慢慢補。
