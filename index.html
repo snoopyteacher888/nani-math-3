@@ -178,6 +178,28 @@
     </nav>
   </section>
 
+  <!-- ===== 👾 魔王大富翁（js/mono.js）：左邊棋盤、右邊題目 ===== -->
+  <section class="screen game" id="mono" hidden>
+    <header class="hud">
+      <button class="hud-btn" id="mn-pause" type="button" aria-label="暫停">⏸</button>
+      <button class="hud-btn help" id="help-mono" type="button" aria-label="再看一次說明">📖</button>
+      <button class="hud-btn scratch-btn" type="button" data-scratch aria-label="計算紙">✏️</button>
+      <div class="hud-mid"><span id="mn-title"></span><span class="left" id="mn-prog"></span></div>
+      <div class="score">🪙 <b id="mn-coins">0</b></div>
+    </header>
+    <div class="mono-wrap">
+      <div class="mono-board" id="mn-board"></div>
+      <main class="mono-q" id="mn-q">
+        <p class="mn-unit" id="mn-unit"></p>
+        <div class="qtext"><button class="say" type="button" id="mn-say" aria-label="念題目">🔊</button><span id="mn-text"></span></div>
+        <div class="mn-visual" id="mn-visual" hidden></div>
+        <div class="read-bar" id="mn-read" hidden><i></i><span></span></div>
+        <div class="mn-opts" id="mn-opts"></div>
+        <div class="r-fb mn-fb" id="mn-fb" hidden></div>
+      </main>
+    </div>
+  </section>
+
   <!-- ===== 🦊 九九乘法大冒險 ===== -->
   <section class="screen game" id="nine" hidden>
     <header class="hud">
@@ -341,6 +363,7 @@
   <script src="js/questions56.js"></script>
   <script src="js/questions4.js"></script>
   <script src="js/ninew.js"></script>
+  <script src="js/monoq.js"></script>
   <script src="js/zhuyin.js"></script>
   <script src="js/parkcore.js"></script>
   <script src="js/common.js"></script>
@@ -350,6 +373,7 @@
   <script src="js/timed.js"></script>
   <script src="js/spot.js"></script>
   <script src="js/rounds.js"></script>
+  <script src="js/mono.js"></script>
   <script src="js/nine.js"></script>
   <script src="js/mole.js"></script>
   <script src="js/wordq.js"></script>

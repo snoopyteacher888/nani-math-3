@@ -31,9 +31,15 @@
     rec.best = Math.max(rec.best || 0, score);
     rec.plays = (rec.plays || 0) + 1;
     // 樂園：拿到幾顆星就得到那一區幾份糧食
-    var zid = window.ParkCore.zoneOfStage(id, STAGES), got = zid && stars > 0 ? stars : 0;
-    if (got) window.ParkCore.addFood(store.park, zid, got);
-    App.lastFood = { zone: zid, got: got };
+    var zid = window.ParkCore.zoneOfStage(id, STAGES), got = zid && stars > 0 ? stars : 0, unit = STAGES[id] && STAGES[id].unit;
+    if (unit && unit.boss) { // 魔王大富翁：合併的每個單元都得到糧食
+      var ms = unit.members.map(function (m) { return String(m.id); });
+      if (got) ms.forEach(function (m) { window.ParkCore.addFood(store.park, m, got); });
+      App.lastFood = { zone: zid, got: got, boss: unit };
+    } else {
+      if (got) window.ParkCore.addFood(store.park, zid, got);
+      App.lastFood = { zone: zid, got: got };
+    }
     store.stages[id] = rec; save();
     return { rec: rec, isRecord: isRecord, food: App.lastFood };
   }
@@ -152,10 +158,10 @@
       [2, 3, 4, 5, 6, 7, 8, 9, 0].forEach(function (t) { var r9 = store.stages['99-' + t]; if (r9 && r9.stars) medals++; });
       starRow = '<span class="medals">🏅 × ' + medals + '</span>'; best = '破了 ' + medals + ' / 9 座島';
     }
-    return '<div class="cell">' + sayBtn((s.mode === 'nine' ? '' : '關卡 ' + s.id + '，') + s.name + '，' + mn + '。' + s.desc) +
+    return '<div class="cell">' + sayBtn((s.mode === 'nine' || s.mode === 'mono' ? '' : '關卡 ' + s.id + '，') + s.name + '，' + mn + '。' + s.desc) +
       '<button class="stage-card has-art" type="button" data-stage="' + s.id + '">' +
-      '<img class="sart" src="images/cards/' + (s.mode === 'nine' ? 'nine' : 'g' + GRADE + '-' + s.id) + '.webp" alt="" loading="lazy" onerror="this.remove()">' +
-      '<span class="sid">' + (s.mode === 'nine' ? '每天練一練' : '關卡 ' + s.id + '・' + mn) + '</span><span class="sname">' + esc(s.name) + '</span><span class="sdesc">' + esc(s.desc) + '</span>' +
+      '<img class="sart" src="images/cards/' + (s.mode === 'nine' ? 'nine' : s.mode === 'mono' ? 'mono' : 'g' + GRADE + '-' + s.id) + '.webp" alt="" loading="lazy" onerror="this.remove()">' +
+      '<span class="sid">' + (s.mode === 'nine' ? '每天練一練' : s.mode === 'mono' ? '👾 魔王關・大富翁' : '關卡 ' + s.id + '・' + mn) + '</span><span class="sname">' + esc(s.name) + '</span><span class="sdesc">' + esc(s.desc) + '</span>' +
       '<span class="srow"><span class="stars">' + starRow + '</span><span class="best">' + best + '</span></span></button></div>';
   }
   /* 地圖：樂園平面圖（js/park.js 畫）；這裡只算總星星 */
@@ -165,7 +171,7 @@
     $('total-stars').textContent = total;
     if (App.renderPark) App.renderPark();
   }
-  function modeName(m) { return { run: '跑酷', timed: '2 分鐘挑戰', spot: '小偵探', mole: '打地鼠' }[m]; }
+  function modeName(m) { return { run: '跑酷', timed: '2 分鐘挑戰', spot: '小偵探', mole: '打地鼠', mono: '大富翁' }[m]; }
   /* 點關卡卡片：開始玩（先關掉區域面板） */
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-stage]');
@@ -211,7 +217,7 @@
 
   /* 切換畫面：map、game（跑酷）、timed、spot */
   function showScreen(id) {
-    ['map', 'game', 'timed', 'spot', 'round', 'nine', 'mole', 'word'].forEach(function (s) { $(s).hidden = s !== id; });
+    ['map', 'game', 'timed', 'spot', 'round', 'nine', 'mole', 'word', 'mono'].forEach(function (s) { $(s).hidden = s !== id; });
     window.scrollTo(0, 0);
   }
   function toMap() {
@@ -253,9 +259,9 @@
   function showEnd(o) { // { stars, title, scoreHTML, isRecord, bestText, reviewHTML, again, say }
     $('end-stars').innerHTML = starsHTML(o.stars);
     $('end-title').textContent = o.title;
-    var lf = App.lastFood, fz = lf && lf.got ? window.ParkCore.zones(UNITS).filter(function (z) { return z.id === lf.zone; })[0] : null;
+    var lf = App.lastFood, fz = lf && lf.got && !lf.boss ? window.ParkCore.zones(UNITS).filter(function (z) { return z.id === lf.zone; })[0] : null;
     var P0 = window.ParkCore;
-    $('end-score').innerHTML = o.scoreHTML + (fz ? '<span class="end-food"><img src="images/animals/' + fz.animal + '-food.webp" alt="" onerror="this.remove()">得到 <b>' + lf.got + '</b> 份糧食，' + (P0.zone(store.park, String(fz.id)).isNew ? '發現隱藏版動物了！回樂園看看「' + esc(fz.name) + '」住著誰吧！' : '回樂園餵「' + esc(fz.name) + '」的小動物吧！') + '</span>' : '');
+    $('end-score').innerHTML = o.scoreHTML + (fz ? '<span class="end-food"><img src="images/animals/' + fz.animal + '-food.webp" alt="" onerror="this.remove()">得到 <b>' + lf.got + '</b> 份糧食，' + (P0.zone(store.park, String(fz.id)).isNew ? '發現隱藏版動物了！回樂園看看「' + esc(fz.name) + '」住著誰吧！' : '回樂園餵「' + esc(fz.name) + '」的小動物吧！') + '</span>' : lf && lf.got && lf.boss ? '<span class="end-food">打倒魔王！' + lf.boss.members.map(function (m) { return '「' + esc(m.name) + '」'; }).join('') + '的小動物，各得到 <b>' + lf.got + '</b> 份糧食！</span>' : '');
     App.lastFood = null;
     $('end-record').hidden = !o.isRecord;
     $('end-best').textContent = o.bestText || '';

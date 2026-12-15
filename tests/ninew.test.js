@@ -17,5 +17,5 @@ for (let i = 0; i < 2000; i++) {
   seen[q.fields[0].label === '倍' ? 'howmany' : q.text.indexOf('，是') > 0 ? 'one' : /倍/.test(q.text) ? 'times' : 'groups'] = 1;
 }
 assert.deepStrictEqual(Object.keys(seen).sort(), ['groups', 'howmany', 'one', 'times']);
-assert.strictEqual(STAGE.id, '99-2');
+assert.strictEqual(STAGE.id, '99w');
 console.log('九九應用題：全部通過');

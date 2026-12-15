@@ -6,6 +6,7 @@
  * 飽足度 0～10：餵一次用 1 份糧食、+1；10 是吃飽開心。每過 1 天 −5（大約 2 天就又餓了），最低 0。
  * 隱藏版動物：一區第一次拿到糧食才「發現」那隻動物（found），第一次打開時跳「發現新動物！」（isNew，只一次）。
  * 記在這台裝置上（全班一起養）。
+ * 魔王大富翁區（js/monoq.js，單元清單最後面）沒有動物：打倒魔王拿到的星星，合併的每個單元各得到那麼多份糧食。
  */
 (function (root) {
   'use strict';
@@ -13,6 +14,7 @@
 
   function zones(units) {
     return units.filter(function (u) { return u.stages && u.stages.length; }).map(function (u, i) {
+      if (u.boss) return { id: String(u.id), name: u.name, index: i, boss: true, members: (u.members || []).map(function (m) { return String(m.id); }), animal: null }; // 魔王大富翁：沒有動物
       var n = i % ANIMALS + 1;
       return { id: String(u.id), name: u.name, index: i, animal: 'a' + (n < 10 ? '0' : '') + n };
     });

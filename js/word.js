@@ -26,7 +26,7 @@
     App.curStage = s;
     var gen = s && s.unit && BANK[String(s.unit.id)];
     if (SKIP || !gen) return cb();
-    var prev = ['map', 'game', 'timed', 'spot', 'round', 'nine', 'mole'].filter(function (id) { return !$(id).hidden; })[0] || 'map';
+    var prev = ['map', 'game', 'timed', 'spot', 'round', 'nine', 'mole', 'mono'].filter(function (id) { return !$(id).hidden; })[0] || 'map';
     W = { p: gen(), cb: cb, prev: prev, phase: 'ask', op: 0, tries: 0, vals: ['', ''], cur: 0, work: [] };
     App.showScreen('word');
     App.scratch.clear();

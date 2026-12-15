@@ -13,6 +13,8 @@
   /* 還沒有圖的時候：灰色剪影（圓頭圓身的小動物） */
   var ZONES = P.zones(App.UNITS), byId = {};
   ZONES.forEach(function (z) { byId[z.id] = z; });
+  function bossImg(z) { return 'images/park/boss' + bossNo(z) + '.webp'; } // Codex 畫好前先用 .svg
+  function bossErr(z) { return "this.onerror=null;this.src='images/park/boss" + bossNo(z) + ".svg'"; }
   function img(z, kind) { return 'images/animals/' + z.animal + '-' + kind + '.webp'; }
   function imgTag(z, kind, cls) { return '<img class="' + cls + '" src="' + img(z, kind) + '" alt="" onerror="this.remove()">'; }
   function unitOf(z) { return App.UNITS.filter(function (u) { return String(u.id) === z.id; })[0]; }
@@ -26,8 +28,8 @@
      ROADS：底圖上的步道（地圖座標 1600×1000），點和點之間連線就是可以走的路。
      STOPS：第 i 塊草地前面，飼養員停下來的地方 [接到哪個路口, x, y]。
      點一個區域：飼養員從現在的位置（一開始在門口，玩完遊戲就在剛剛那一區）沿著步道走過去，走到了才打開那一區。 */
-  var ROADS = { gate: [800, 955], arch: [800, 800], gl: [640, 785], gr: [960, 785], l1: [480, 760], l2: [405, 700], l3: [440, 625], lj: [560, 575], l4: [600, 505], x: [800, 560], fs: [800, 490], fw: [635, 425], fn: [800, 315], fe: [965, 425], l5: [450, 470], l6: [430, 400], l7: [470, 320], l8: [560, 290], nw: [650, 225], l9: [560, 180], l10: [430, 205], r1: [1060, 760], r2: [1100, 690], r3: [1100, 610], r4: [1110, 520], r5: [1150, 455], b2: [1047, 372], r6: [1120, 355], r7: [1210, 320], r8: [1300, 275], r9: [1450, 350], r10: [1350, 410], ub: [900, 212], t1: [1000, 205], t2: [1045, 165], c: [805, 690], fnw: [690, 345], fne: [910, 345] };
-  var PATHS = 'gate-arch arch-gl arch-gr gl-l1 l1-l2 l2-l3 l3-lj lj-l4 l4-fw x-fs fs-fw fs-fe lj-l5 l5-l6 l6-l7 l7-l8 l8-nw nw-fn nw-l9 l9-l10 l10-l7 gr-r1 r1-r2 r2-r3 r3-r4 r4-r5 r5-r6 fe-b2 b2-r6 r6-r7 r7-r8 r8-r9 r10-r5 fn-ub ub-t1 t1-t2 arch-c c-x fw-fnw fnw-fn fe-fne fne-fn r9-r10'.split(' ').map(function (e) { return e.split('-'); });
+  var ROADS = { pl: [610, 965], pr: [990, 965], gate: [800, 955], arch: [800, 800], gl: [640, 785], gr: [960, 785], l1: [480, 760], l2: [405, 700], l3: [440, 625], lj: [560, 575], l4: [600, 505], x: [800, 560], fs: [800, 490], fw: [635, 425], fn: [800, 315], fe: [965, 425], l5: [450, 470], l6: [430, 400], l7: [470, 320], l8: [560, 290], nw: [650, 225], l9: [560, 180], l10: [430, 205], r1: [1060, 760], r2: [1100, 690], r3: [1100, 610], r4: [1110, 520], r5: [1150, 455], b2: [1047, 372], r6: [1120, 355], r7: [1210, 320], r8: [1300, 275], r9: [1450, 350], r10: [1350, 410], ub: [900, 212], t1: [1000, 205], t2: [1045, 165], c: [805, 690], fnw: [690, 345], fne: [910, 345] };
+  var PATHS = 'gate-pl gate-pr gate-arch arch-gl arch-gr gl-l1 l1-l2 l2-l3 l3-lj lj-l4 l4-fw x-fs fs-fw fs-fe lj-l5 l5-l6 l6-l7 l7-l8 l8-nw nw-fn nw-l9 l9-l10 l10-l7 gr-r1 r1-r2 r2-r3 r3-r4 r4-r5 r5-r6 fe-b2 b2-r6 r6-r7 r7-r8 r8-r9 r10-r5 fn-ub ub-t1 t1-t2 arch-c c-x fw-fnw fnw-fn fe-fne fne-fn r9-r10'.split(' ').map(function (e) { return e.split('-'); });
   var STOPS = [['l2', 385, 668], ['r2', 1165, 680], ['l6', 385, 425], ['r4', 1165, 530], ['lj', 520, 565], ['r9', 1420, 410], ['l7', 505, 385], ['r7', 1245, 345], ['fn', 875, 305], ['l8', 600, 262], ['r8', 1330, 290], ['l10', 405, 190], ['t2', 1100, 170]];
   var ADJ = {};
   PATHS.forEach(function (e) {
@@ -46,19 +48,30 @@
     return out[0] === from ? out : [from, to];
   }
   function nearest(x, y) { var best = 'gate', bd = Infinity; for (var k in ROADS) { var d = Math.hypot(ROADS[k][0] - x, ROADS[k][1] - y); if (d < bd) { bd = d; best = k; } } return best; }
-  function stopOf(zid) { var i = ZONES.indexOf(byId[zid]); return STOPS[(i < 0 ? 0 : i) % STOPS.length]; }
+  /* 魔王大富翁：大門兩邊的森林裡各一座大城堡（比一般區域大），不佔原本的草地 [中心x, 底部y, 寬]；飼養員停在門口廣場 */
+  var BOSS = [[265, 975, 380], [1335, 975, 380]], BOSS_STOPS = [['pl', 470, 950], ['pr', 1130, 950]];
+  function bossNo(z) { return +z.id.replace('boss', '') || 1; }
+  function stopOf(zid) { var z = byId[zid]; if (z && z.boss) return BOSS_STOPS[(bossNo(z) - 1) % 2]; var i = ZONES.indexOf(z); return STOPS[(i < 0 ? 0 : i) % STOPS.length]; }
   var W = { x: 800, y: 905, node: 'gate', left: false, anim: null };
   var INSTANT = /[?&](debug|nowalk)/.test(location.search) && !/[?&]walk/.test(location.search); // 測試網址不走路，直接打開
 
   /* 設施圖的位置：設施底下的草地平台中心（圖高 78% 的地方）對準草地中心；越下面（越近）畫在越前面 */
+  function bossBox(z) { var b = BOSS[(bossNo(z) - 1) % 2], w = b[2], h = w * .75; return [b[0] - w / 2, b[1] - h, w, h]; }
+  function boxOf(z, i) { return z.boss ? bossBox(z) : tileBox(LAWNS[i % LAWNS.length]); }
   function tileBox(l) { var w = Math.max(190, Math.min(290, l[2] * .85)), h = w * .75; return [l[0] - w / 2, l[1] - h * .74, w, h]; }
 
   function renderPark() {
     var box = $('park'); if (!box) return;
     var t = now(), html = '', order = ZONES.map(function (z, i) { return i; });
-    order.sort(function (a, b) { return LAWNS[a][1] - LAWNS[b][1]; });
+    order.sort(function (a, b) { var A = boxOf(ZONES[a], a), B = boxOf(ZONES[b], b); return A[1] + A[3] - B[1] - B[3]; });
     order.forEach(function (i) {
-      var z = ZONES[i], bx = tileBox(LAWNS[i % LAWNS.length]);
+      var z = ZONES[i], bx = boxOf(z, i);
+      if (z.boss) {
+        html += '<a class="zone zone-boss" role="button" tabindex="0" data-zone="' + esc(z.id) + '" style="left:' + (bx[0] / MW * 100) + '%;top:' + (bx[1] / MH * 100) + '%;width:' + (bx[2] / MW * 100) + '%;height:' + (bx[3] / MH * 100) + '%">' +
+          '<img class="ztile" src="' + bossImg(z) + '" alt="" onerror="' + bossErr(z) + '">' +
+          '<span class="zlabel"><span class="zname">👾 ' + esc(z.name) + '</span><span class="zrow"><span class="zstar">⭐ ' + zoneStars(z) + '</span><span class="zb boss">魔王關</span></span></span></a>';
+        return;
+      }
       var full = P.fullness(App.store.park, z.id, t), food = P.zone(App.store.park, z.id).food, mood = P.mood(full);
       var badge = mood === 'happy' ? '<span class="zb happy">吃飽了 ♥</span>' : food > 0 ? '<span class="zb food">有 ' + food + ' 份糧食</span>' : '';
       html += '<a class="zone" role="button" tabindex="0" data-zone="' + esc(z.id) + '" style="left:' + (bx[0] / MW * 100) + '%;top:' + (bx[1] / MH * 100) + '%;width:' + (bx[2] / MW * 100) + '%;height:' + (bx[3] / MH * 100) + '%;--zc:' + COLORS[i % COLORS.length] + '">' +
@@ -128,6 +141,14 @@
     $('zone-bar').setAttribute('aria-label', '飽足度 ' + full + ' / ' + P.FULL);
     $('zone-food').textContent = '糧食 ' + food + ' 份・飽足度 ' + full + ' / ' + P.FULL;
     var ani = $('zone-ani'), got = P.found(App.store.park, z.id);
+    $('ov-zone').classList.toggle('boss', !!z.boss);
+    if (z.boss) { /* 魔王大富翁：沒有動物，顯示城堡 */
+      ['zone-bar', 'zone-food', 'zone-feed'].forEach(function (id) { $(id).hidden = true; });
+      $('ov-zone').classList.remove('secret'); ani.hidden = false;
+      ani.onerror = function () { ani.onerror = null; ani.src = 'images/park/boss' + bossNo(z) + '.svg'; }; ani.src = bossImg(z);
+      $('zone-hint').textContent = '魔王關！' + unitOf(z).members.map(function (m) { return m.name; }).join('、') + '的題目一起出。打倒魔王，這幾區的小動物都能拿到糧食！';
+      return;
+    }
     ani.hidden = false;
     ['zone-bar', 'zone-food', 'zone-feed'].forEach(function (id) { $(id).hidden = !got; });
     $('ov-zone').classList.toggle('secret', !got);
@@ -151,7 +172,7 @@
     $('zone-name').textContent = title(z);
     $('zone-say').innerHTML = App.sayBtn(title(z) + '。玩下面的關卡拿糧食，再按「餵牠吃」。');
     $('zone-stages').innerHTML = unitOf(z).stages.map(App.cardHTML).join('');
-    var isNew = P.takeNew(App.store.park, z.id);
+    var isNew = !z.boss && P.takeNew(App.store.park, z.id);
     $('zone-new').hidden = !isNew;
     if (isNew) { App.save(); setTimeout(function () { App.SFX.win(); }, 300); }
     drawPanel(z);

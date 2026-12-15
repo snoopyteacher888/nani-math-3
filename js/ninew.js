@@ -105,7 +105,7 @@
     return q;
   }
 
-  var STAGE = { id: '99-2', mode: 'round', tut: 'ninew', ic: '🍎', label: '九九應用題', name: '九九應用題：幾個幾、幾倍', desc: '看圖想一想：是幾個幾？是幾倍？', gen: genNineWord };
+  var STAGE = { id: '99w', mode: 'round', tut: 'ninew', ic: '🍎', label: '九九應用題', name: '九九應用題：幾個幾、幾倍', desc: '看圖想一想：是幾個幾？是幾倍？', gen: genNineWord };
   var MQ = root.MathQ = root.MathQ || {};
   [MQ.UNITS, MQ.G4, MQ.G5, MQ.G6].forEach(function (units) {
     (units || []).forEach(function (u) { if (String(u.id) === '99' && !u.stages.some(function (s) { return s.id === STAGE.id; })) u.stages.push(STAGE); });
