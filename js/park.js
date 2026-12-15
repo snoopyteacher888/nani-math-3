@@ -21,6 +21,35 @@
   /* 區域名稱只寫單元名稱，不寫第幾單元（出版社改單元順序也不用改） */
   function title(z) { return z.name; }
 
+
+  /* ---------- 飼養員在樂園裡走路 ----------
+     ROADS：底圖上的步道（地圖座標 1600×1000），點和點之間連線就是可以走的路。
+     STOPS：第 i 塊草地前面，飼養員停下來的地方 [接到哪個路口, x, y]。
+     點一個區域：飼養員從現在的位置（一開始在門口，玩完遊戲就在剛剛那一區）沿著步道走過去，走到了才打開那一區。 */
+  var ROADS = { gate: [800, 955], arch: [800, 800], gl: [640, 785], gr: [960, 785], l1: [480, 760], l2: [405, 700], l3: [440, 625], lj: [560, 575], l4: [600, 505], x: [800, 560], fs: [800, 490], fw: [635, 425], fn: [800, 315], fe: [965, 425], l5: [450, 470], l6: [430, 400], l7: [470, 320], l8: [560, 290], nw: [650, 225], l9: [560, 180], l10: [430, 205], r1: [1060, 760], r2: [1100, 690], r3: [1100, 610], r4: [1110, 520], r5: [1150, 455], b2: [1047, 372], r6: [1120, 355], r7: [1210, 320], r8: [1300, 275], r9: [1450, 350], r10: [1350, 410], ub: [900, 212], t1: [1000, 205], t2: [1045, 165], c: [805, 690], fnw: [690, 345], fne: [910, 345] };
+  var PATHS = 'gate-arch arch-gl arch-gr gl-l1 l1-l2 l2-l3 l3-lj lj-l4 l4-fw x-fs fs-fw fs-fe lj-l5 l5-l6 l6-l7 l7-l8 l8-nw nw-fn nw-l9 l9-l10 l10-l7 gr-r1 r1-r2 r2-r3 r3-r4 r4-r5 r5-r6 fe-b2 b2-r6 r6-r7 r7-r8 r8-r9 r10-r5 fn-ub ub-t1 t1-t2 arch-c c-x fw-fnw fnw-fn fe-fne fne-fn r9-r10'.split(' ').map(function (e) { return e.split('-'); });
+  var STOPS = [['l2', 385, 668], ['r2', 1165, 680], ['l6', 385, 425], ['r4', 1165, 530], ['lj', 520, 565], ['r9', 1420, 410], ['l7', 505, 385], ['r7', 1245, 345], ['fn', 875, 305], ['l8', 600, 262], ['r8', 1330, 290], ['l10', 405, 190], ['t2', 1100, 170]];
+  var ADJ = {};
+  PATHS.forEach(function (e) {
+    var a = ROADS[e[0]], b = ROADS[e[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    (ADJ[e[0]] = ADJ[e[0]] || []).push([e[1], d]); (ADJ[e[1]] = ADJ[e[1]] || []).push([e[0], d]);
+  });
+  function route(from, to) { // 最短的步道（Dijkstra）
+    var dist = {}, prev = {}, left = Object.keys(ROADS);
+    left.forEach(function (k) { dist[k] = Infinity; }); dist[from] = 0;
+    while (left.length) {
+      left.sort(function (a, b) { return dist[a] - dist[b]; });
+      var u = left.shift(); if (u === to || dist[u] === Infinity) break;
+      (ADJ[u] || []).forEach(function (n) { if (dist[u] + n[1] < dist[n[0]]) { dist[n[0]] = dist[u] + n[1]; prev[n[0]] = u; } });
+    }
+    var out = [to]; while (out[0] !== from && prev[out[0]]) out.unshift(prev[out[0]]);
+    return out[0] === from ? out : [from, to];
+  }
+  function nearest(x, y) { var best = 'gate', bd = Infinity; for (var k in ROADS) { var d = Math.hypot(ROADS[k][0] - x, ROADS[k][1] - y); if (d < bd) { bd = d; best = k; } } return best; }
+  function stopOf(zid) { var i = ZONES.indexOf(byId[zid]); return STOPS[(i < 0 ? 0 : i) % STOPS.length]; }
+  var W = { x: 800, y: 905, node: 'gate', left: false, anim: null };
+  var INSTANT = /[?&](debug|nowalk)/.test(location.search) && !/[?&]walk/.test(location.search); // 測試網址不走路，直接打開
+
   /* 設施圖的位置：設施底下的草地平台中心（圖高 78% 的地方）對準草地中心；越下面（越近）畫在越前面 */
   function tileBox(l) { var w = Math.max(190, Math.min(290, l[2] * .85)), h = w * .75; return [l[0] - w / 2, l[1] - h * .74, w, h]; }
 
@@ -36,10 +65,58 @@
         '<img class="ztile" src="images/park/t' + z.animal.slice(1) + '.webp" alt="" onload="this.parentNode.classList.add(\'tiled\')" onerror="this.remove()">' +
         (P.found(App.store.park, z.id) ? imgTag(z, mood, 'zani') : '') + '<span class="zlabel"><span class="zname">' + esc(title(z)) + '</span><span class="zrow"><span class="zstar">⭐ ' + zoneStars(z) + '</span>' + badge + '</span></span></a>';
     });
-    var first = !box.firstChild;
-    box.innerHTML = '<div class="park-in"><img class="park-art" src="images/park/bg.webp" alt="">' + html + '</div>';
-    /* 手機：地圖比螢幕寬，第一次打開時捲到中間（入口） */
-    if (first) setTimeout(function () { box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2; }, 0);
+    var first = !box.firstChild, sl = box.scrollLeft, st = box.scrollTop;
+    box.innerHTML = '<div class="park-in"><img class="park-art" src="images/park/bg.webp" alt="" draggable="false">' + html +
+      '<div class="walker" id="walker" aria-hidden="true"><div class="wk-flip"><img src="images/keeper.webp" alt="" draggable="false"></div></div></div>';
+    fit(); placeWalker();
+    if (first) setTimeout(function () { fit(); box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2; box.scrollTop = (box.scrollHeight - box.clientHeight) / 2; }, 0);
+    else { box.scrollLeft = sl; box.scrollTop = st; }
+  }
+  /* 地圖填滿整個畫面：放大到蓋滿 .park（比例不變），多的部分拖曳或滑動看 */
+  function fit() {
+    var box = $('park'), pin = box && box.firstChild; if (!pin || !box.clientWidth) return;
+    var w = Math.max(box.clientWidth, box.clientHeight * MW / MH, 820);
+    pin.style.width = Math.round(w) + 'px';
+  }
+  function placeWalker() {
+    var w = $('walker'); if (!w) return;
+    w.style.left = (W.x / MW * 100) + '%'; w.style.top = (W.y / MH * 100) + '%';
+    w.classList.toggle('left', W.left); w.classList.toggle('walking', !!W.anim);
+  }
+  /* 鏡頭跟著飼養員 */
+  function follow(snap) {
+    var box = $('park'), pin = box.firstChild; if (!pin) return;
+    var k = pin.clientWidth / MW, tx = W.x * k - box.clientWidth / 2, ty = (W.y - 60) * k - box.clientHeight / 2;
+    if (snap) { box.scrollLeft = tx; box.scrollTop = ty; return; }
+    box.scrollLeft += (tx - box.scrollLeft) * .12; box.scrollTop += (ty - box.scrollTop) * .12;
+  }
+  function walkTo(zid) {
+    var st = stopOf(zid), pts = [[W.x, W.y]], start = W.node || nearest(W.x, W.y);
+    if (W.at === zid && !W.anim) { openZone(zid); return; }
+    if (W.anim) { cancelAnimationFrame(W.anim.raf); start = nearest(W.x, W.y); }
+    route(start, st[0]).forEach(function (k) { pts.push(ROADS[k]); });
+    pts.push([st[1], st[2]]);
+    pts = pts.filter(function (p, i) { return !i || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > 2; });
+    W.at = null; W.node = null;
+    var arrive = function () { W.anim = null; W.x = st[1]; W.y = st[2]; W.at = zid; W.node = st[0]; placeWalker(); openZone(zid); };
+    if (INSTANT || pts.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) { arrive(); follow(true); return; }
+    var lens = [], total = 0;
+    for (var i = 1; i < pts.length; i++) { var d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); lens.push(d); total += d; }
+    var speed = Math.max(380, total / 3.2), t0 = null; // 最久大約 3 秒
+    W.anim = { zid: zid, raf: 0 };
+    var step = function (ts) {
+      if (t0 === null) t0 = ts;
+      var go = (ts - t0) / 1000 * speed;
+      if (go >= total) { arrive(); return; }
+      for (var j = 0; j < lens.length && go > lens[j]; j++) go -= lens[j];
+      var a = pts[j], b = pts[j + 1], f = go / lens[j];
+      if (Math.abs(b[0] - a[0]) > 3) W.left = b[0] < a[0];
+      W.x = a[0] + (b[0] - a[0]) * f; W.y = a[1] + (b[1] - a[1]) * f;
+      placeWalker(); follow();
+      W.anim.raf = requestAnimationFrame(step);
+    };
+    placeWalker();
+    W.anim.raf = requestAnimationFrame(step);
   }
 
   /* ---------- 區域面板 ---------- */
@@ -70,6 +147,7 @@
   function openZone(zid) {
     var z = byId[zid]; if (!z) return;
     App.curZone = zid;
+    if (W.at !== zid && !W.anim) { var st = stopOf(zid); W.x = st[1]; W.y = st[2]; W.at = zid; W.node = st[0]; placeWalker(); }
     $('zone-name').textContent = title(z);
     $('zone-say').innerHTML = App.sayBtn(title(z) + '。玩下面的關卡拿糧食，再按「餵牠吃」。');
     $('zone-stages').innerHTML = unitOf(z).stages.map(App.cardHTML).join('');
@@ -96,12 +174,28 @@
     var ani = $('zone-ani'); ani.classList.remove('munch'); void ani.offsetWidth; ani.classList.add('munch');
   }
 
+  /* 用滑鼠拖曳地圖（手機、平板本來就能用手指滑） */
+  var drag = null, dragged = false;
+  $('park').addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    drag = { x: e.clientX, y: e.clientY, sl: this.scrollLeft, st: this.scrollTop }; dragged = false;
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!dragged && Math.hypot(dx, dy) < 6) return;
+    dragged = true; $('park').classList.add('dragging');
+    $('park').scrollLeft = drag.sl - dx; $('park').scrollTop = drag.st - dy;
+  });
+  window.addEventListener('pointerup', function () { drag = null; $('park').classList.remove('dragging'); });
   $('park').addEventListener('click', function (e) {
-    var a = e.target.closest('[data-zone]'); if (a) { App.SFX.pick(); openZone(a.dataset.zone); }
+    if (dragged) { dragged = false; return; } // 剛剛是在拖地圖，不算點
+    var a = e.target.closest('[data-zone]'); if (a) { App.SFX.pick(); walkTo(a.dataset.zone); }
   });
   $('park').addEventListener('keydown', function (e) {
-    var a = e.target.closest('[data-zone]'); if (a && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openZone(a.dataset.zone); }
+    var a = e.target.closest('[data-zone]'); if (a && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); walkTo(a.dataset.zone); }
   });
+  window.addEventListener('resize', function () { fit(); });
   $('zone-back').onclick = closeZone;
   $('zone-feed').onclick = feed;
   $('btn-set').onclick = function () { App.show('ov-set'); };
@@ -110,11 +204,16 @@
 
   App.renderPark = renderPark;
   App.openZone = openZone;
+  App.walkTo = walkTo;
+  App.parkFit = fit;
   App.curZone = null;
   renderPark();
 
   /* 飼養員：每次打開網站，地圖出來後跟大家打招呼（測試網址 ?debug、?nokeeper 不出現） */
-  $('keeper-ok').onclick = function () { App.hide('ov-keeper'); if ('speechSynthesis' in window) speechSynthesis.cancel(); };
+  $('keeper-ok').onclick = function () {
+    App.hide('ov-keeper'); if ('speechSynthesis' in window) speechSynthesis.cancel();
+    follow(true); var w = $('walker'); if (w) { w.classList.remove('wave'); void w.offsetWidth; w.classList.add('wave'); } // 飼養員在門口等大家
+  };
   if (!/[?&](debug|nokeeper)/.test(location.search)) {
     setTimeout(function () {
       if (!$('map').hidden) App.show('ov-keeper'); // 不自動念，按 🔊 才念
