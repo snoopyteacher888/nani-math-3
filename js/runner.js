@@ -19,7 +19,7 @@
   /* 速度大家都一樣（老師要求）；選的是題目難度。f：跑多快、obs：障礙物多寡、fence：幾秒沒撞到就放柵欄 */
   var SPEED = { f: .5, obs: .45, fence: 11 }; // 老師說障礙物太少：調多一點
   var LEVELS = { 1: '初階', 2: '中階', 3: '進階' };
-  var BASE_FONT = '"LXGW WenKai TC", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+  var BASE_FONT = '"TW-Kai", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
   function FONTF() { return (App.store.zhuyin ? "'Bpmf Zihi Kai Std', " : '') + BASE_FONT; }
 
   /* ---------- 說明（一頁一小塊遊戲畫面）＋選速度 ---------- */

@@ -67,7 +67,7 @@
 
   /* ---------- 念出來（班上有不識字的學生） ---------- */
   /* 念出來之前修正破音字：語音常把「地鼠」念成「的鼠」、「量角器」念成「亮角器」，換成同音字給語音念（畫面上的字不變） */
-  var SAY_FIX = [[/地鼠/g, '帝鼠'], [/量角器/g, '涼角器']];
+  var SAY_FIX = [[/地鼠/g, '帝鼠'], [/量角器/g, '涼角器'], [/奇數/g, '機數']];
   function fixSay(t) { t = String(t); SAY_FIX.forEach(function (f) { t = t.replace(f[0], f[1]); }); return t; }
   function speak(text) {
     if (!text || !('speechSynthesis' in window)) return;

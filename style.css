@@ -7,7 +7,7 @@
   --line: #E4DCCB; --muted: #ECE6DA; --good: #2D8A57; --bad: #D9483B;
   --lane0: #E35D4F; --lane1: #E99A1E; --lane2: #3C8DD9;
   --radius: 22px; --tap: 56px;
-  --font: "TW Std Fix", "LXGW WenKai TC", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font: "TW-Kai", "DFKai-SB", "BiauKai", "標楷體", "Kaiti TC", serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--font); }
@@ -17,7 +17,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 
 /* 注音字型（字咍楷體注音版，跟國語網站一樣）：開啟注音時全站使用；直式、鍵盤、數線的數字維持原本字型才對得齊 */
 html.zhuyin body, html.zhuyin button, html.zhuyin input {
-  font-family: 'Bpmf Zihi Kai Std', "TW Std Fix", "LXGW WenKai TC", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  font-family: 'Bpmf Zihi Kai Std', "TW-Kai", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
 }
 /* 注音比較小，開注音時字要放大才看得清楚 */
 html.zhuyin body { font-size: clamp(19px, 1.7vw, 23px); line-height: 1.7; }
