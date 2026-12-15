@@ -621,12 +621,12 @@ html.dev-phone .park { width: calc(100% + 24px); margin-left: -12px; margin-righ
 .park-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .zone { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3cqw;
   padding: 4px 5px; border-radius: 14px; padding: 1cqw 1.2cqw; border-radius: 4cqw; background: var(--zc); border: max(2px, .5cqw) solid rgba(43, 42, 40, .28);
-  box-shadow: 0 1cqw 0 rgba(43, 42, 40, .18); color: var(--ink); text-decoration: none; cursor: pointer; text-align: center; overflow: hidden;
+  box-shadow: 0 1.4cqw 0 rgba(43, 42, 40, .28), 1cqw 2.6cqw 2cqw rgba(43, 60, 30, .25); color: var(--ink); text-decoration: none; cursor: pointer; text-align: center; overflow: hidden;
   transition: transform .12s; -webkit-tap-highlight-color: transparent; }
 .zone:hover { transform: translateY(-3px); }
 .zone:active { transform: translateY(2px); }
 .zone:focus-visible { outline: 4px solid var(--ink); outline-offset: 2px; }
-.zani { width: auto; height: 40%; aspect-ratio: 1; object-fit: contain; flex: none; }
+.zani { width: auto; height: 35%; aspect-ratio: 1; object-fit: contain; flex: none; }
 .zname { font-weight: 700; font-size: 13px; font-size: clamp(12px, 3.3cqw, 21px); line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-all; }
 .zrow { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 6px; font-size: 11px; font-size: clamp(10.5px, 2.6cqw, 16px); line-height: 1.2; }
 .zstar { font-weight: 700; white-space: nowrap; }
@@ -634,7 +634,7 @@ html.dev-phone .park { width: calc(100% + 24px); margin-left: -12px; margin-righ
 .zb.happy { color: var(--good); font-weight: 700; }
 .zb.food { color: var(--brand); font-weight: 700; }
 .zb.hungry { color: var(--ink-soft); }
-html.zhuyin .zname { font-size: 12px; font-size: clamp(12px, 3cqw, 20px); }
+html.zhuyin .zname { font-size: 11px; font-size: clamp(11px, 2.9cqw, 20px); }
 
 /* 區域面板：手機全螢幕、網頁置中 */
 .zone-panel { width: min(100%, 900px); text-align: left; gap: 14px; }
@@ -672,3 +672,6 @@ html.dev-phone .zone-panel { width: 100%; max-height: none; min-height: 100%; bo
 .zone.tiled .zname { background: rgba(255, 253, 247, .94); border: 2px solid rgba(43, 42, 40, .3); border-radius: 10px; padding: 0 6px; }
 .zone.tiled .zb { background: rgba(255, 253, 247, .94); }
 .zone.tiled .zstar { background: rgba(255, 253, 247, .94); border-radius: 999px; padding: 0 6px; }
+.zname, .zrow { flex: none; }
+.zani { flex: 0 1 auto; min-height: 18px; }
+.zone.tiled .zani { min-height: 0; }
