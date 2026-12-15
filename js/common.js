@@ -15,6 +15,7 @@
   var KEY = GRADE === '3' ? 'nani-math-3:v1' : 'math-g' + GRADE + ':v1';
   var store = (function () { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
   store.stages = store.stages || {};
+  store.park = store.park || window.ParkCore.blank(); // 樂園：每一區的糧食和飽足度（js/parkcore.js）
   if (store.sound === undefined) store.sound = true;
   if (store.zhuyin === undefined) store.zhuyin = GRADE === '3'; // 三年級預設加注音；四、五、六年級不用
   if ((store.v || 1) < 2) { // 第 2、3 單元從跑酷改成計時挑戰／小偵探，舊的分數意思不一樣了，清掉
@@ -29,8 +30,12 @@
     rec.stars = Math.max(rec.stars || 0, stars);
     rec.best = Math.max(rec.best || 0, score);
     rec.plays = (rec.plays || 0) + 1;
+    // 樂園：拿到幾顆星就得到那一區幾份糧食
+    var zid = window.ParkCore.zoneOfStage(id, STAGES), got = zid && stars > 0 ? stars : 0;
+    if (got) window.ParkCore.addFood(store.park, zid, got);
+    App.lastFood = { zone: zid, got: got };
     store.stages[id] = rec; save();
-    return { rec: rec, isRecord: isRecord };
+    return { rec: rec, isRecord: isRecord, food: App.lastFood };
   }
 
   function $(id) { return document.getElementById(id); }
@@ -244,7 +249,9 @@
   function showEnd(o) { // { stars, title, scoreHTML, isRecord, bestText, reviewHTML, again, say }
     $('end-stars').innerHTML = starsHTML(o.stars);
     $('end-title').textContent = o.title;
-    $('end-score').innerHTML = o.scoreHTML;
+    var lf = App.lastFood, fz = lf && lf.got ? window.ParkCore.zones(UNITS).filter(function (z) { return z.id === lf.zone; })[0] : null;
+    $('end-score').innerHTML = o.scoreHTML + (fz ? '<span class="end-food"><img src="images/animals/' + fz.animal + '-food.webp" alt="" onerror="this.remove()">得到 <b>' + lf.got + '</b> 份糧食，回樂園餵「' + esc(fz.name) + '」的小動物吧！</span>' : '');
+    App.lastFood = null;
     $('end-record').hidden = !o.isRecord;
     $('end-best').textContent = o.bestText || '';
     $('end-review').innerHTML = o.reviewHTML || '';
