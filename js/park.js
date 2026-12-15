@@ -77,10 +77,13 @@
       var full = P.fullness(App.store.park, z.id, t), food = P.zone(App.store.park, z.id).food, mood = P.mood(full);
       var badge = mood === 'happy' ? '<span class="zb happy">吃飽了 ♥</span>' : food > 0 ? '<span class="zb food">有 ' + food + ' 份糧食</span>' : '<span class="zb hungry">肚子餓</span>';
       html += '<a class="zone" role="button" tabindex="0" data-zone="' + esc(z.id) + '" style="left:' + ((cx - BW / 2) / W * 100) + '%;top:' + ((cy - BH / 2 - y0) / H * 100) + '%;width:' + (BW / W * 100) + '%;height:' + (BH / H * 100) + '%;--zc:' + COLORS[i % COLORS.length] + '">' +
+        '<img class="ztile" src="images/park/t' + z.animal.slice(1) + '.webp" alt="" onload="this.parentNode.classList.add(\'tiled\')" onerror="this.remove()">' +
         imgTag(z, mood, 'zani') + '<span class="zname">' + esc(z.name) + '</span><span class="zrow"><span class="zstar">⭐ ' + zoneStars(z) + '</span>' + badge + '</span></a>';
     });
     /* 用 padding 撐出高度（舊 iPad 不支援 aspect-ratio） */
-    box.innerHTML = '<div class="park-size" style="padding-top:' + (H / W * 100) + '%"></div>' + bgSVG(y0, H) + html;
+    box.innerHTML = '<div class="park-size" style="padding-top:' + (H / W * 100) + '%"></div>' + bgSVG(y0, H) +
+      /* 畫好的立體底圖（docs/codex-park-map.md）；沒有圖就用上面的 SVG */
+      '<div class="park-art"><img src="images/park/bg.webp" alt="" style="top:' + (-y0 / H * 100) + '%;height:' + (1600 / H * 100) + '%" onerror="this.parentNode.remove()"></div>' + html;
   }
 
   /* ---------- 區域面板 ---------- */

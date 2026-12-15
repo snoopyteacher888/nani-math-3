@@ -660,3 +660,15 @@ html.dev-phone .zone-panel { width: 100%; max-height: none; min-height: 100%; bo
 #zone-ani.munch { animation: munch .5s ease-in-out 2; }
 @keyframes munch { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.08, .92); } 60% { transform: scale(.95, 1.06); } }
 @media (prefers-reduced-motion: reduce) { #zone-ani.munch { animation: none; } }
+
+/* 有畫好的立體地圖時（images/park/）：底圖蓋住 SVG，設施圖取代色塊 */
+.park-art { position: absolute; inset: 0; overflow: hidden; border-radius: 6%/4%; pointer-events: none; }
+.park-art img { position: absolute; left: 0; width: 100%; display: block; }
+.ztile { display: none; }
+.zone.tiled { background: none; border: 0; box-shadow: none; padding: 0; overflow: visible; justify-content: flex-end; }
+.zone.tiled .ztile { display: block; position: absolute; left: -4%; right: -4%; top: -10%; width: 108%; height: 96%; object-fit: contain; pointer-events: none; }
+.zone.tiled .zani { position: absolute; left: 2%; bottom: 20%; height: 44%; z-index: 1; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .25)); }
+.zone.tiled .zname, .zone.tiled .zrow { position: relative; z-index: 1; }
+.zone.tiled .zname { background: rgba(255, 253, 247, .94); border: 2px solid rgba(43, 42, 40, .3); border-radius: 10px; padding: 0 6px; }
+.zone.tiled .zb { background: rgba(255, 253, 247, .94); }
+.zone.tiled .zstar { background: rgba(255, 253, 247, .94); border-radius: 999px; padding: 0 6px; }

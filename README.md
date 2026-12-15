@@ -10,6 +10,7 @@
 - 每過一天飽足度 −5，大約兩天後又會肚子餓，要回來玩關卡再餵。
 - 紀錄存在這台裝置（全班一起養）。設定（手機版／網頁版、注音、自動念題目、音效）在右上角 ⚙️。
 - 動物圖放 `images/animals/aXX-hungry|eating|happy|food.webp`；還沒有圖時顯示灰色剪影。給畫圖 AI 的說明在 `docs/codex-animals.md`。
+- 立體地圖（底圖 `images/park/bg.webp`、13 個設施 `images/park/t01～t13.webp`）：給畫圖 AI 的說明在 `docs/codex-park-map.md`。沒有圖時用色塊地圖。
 - 程式：`js/parkcore.js`（區域、糧食、餵食、每天變餓的規則，有測試 `node tests/park.test.js`）、`js/park.js`（地圖和區域面板）。
 
 ## 三種遊戲
