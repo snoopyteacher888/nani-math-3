@@ -38,6 +38,10 @@
       { img: IMG + 'paint-1.webp', text: '看題目要塗幾分之幾。分母是平分成幾份，分子是要塗幾份。' },
       { img: IMG + 'paint-2.webp', text: '點一塊就會塗上顏色，再點一下可以擦掉。塗好了按「塗好了」。', say: '點一塊就會塗上顏色，再點一下可以擦掉。塗好了，按塗好了。' },
       END_SLIDE],
+    ninew: [
+      { img: IMG + 'fillnum-1.webp', text: '先看圖：是「幾個幾」，還是「誰是誰的幾倍」？', say: '先看圖，是幾個幾，還是誰是誰的幾倍？' },
+      { img: IMG + 'fillnum-1.webp', text: '用九九算出答案，點格子、用數字鍵盤填好，再按「確定」。', say: '用九九算出答案，點格子，用數字鍵盤填好，再按確定。' },
+      END_SLIDE],
     fillnum: [
       { img: IMG + 'fillnum-1.webp', text: '看清楚題目，點一下格子，用數字鍵盤把答案打進去，再按「確定」。', say: '看清楚題目，點一下格子，用數字鍵盤把答案打進去，再按確定。' },
       { img: IMG + 'fillnum-2.webp', text: '答案是分數的時候，上面填分子、下面填分母，記得約成最簡分數。' },
@@ -64,13 +68,24 @@
 
 
   /* ---------- 打怪獸：答對一題，小橘丟一顆星星打怪獸；10 題全對（含訂正）怪獸就被打倒 ---------- */
-  var FOX = '<svg viewBox="0 0 100 100"><g stroke="#5A3A22" stroke-width="3" stroke-linejoin="round">' +
+  // 全身的小橘：尾巴、身體、手腳在後面，頭用原本的樣子疊在上面
+  var FOX = '<svg viewBox="0 0 100 150"><g stroke="#5A3A22" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">' +
+    '<path d="M66 118 C88 120 98 100 94 80 C92 70 84 66 80 72 C86 86 80 102 64 104 Z" fill="#F08A3C"/>' +
+    '<path d="M94 80 C92 70 84 66 80 72 C83 78 84 82 84 86 C88 86 92 84 94 80 Z" fill="#FFF3E2"/>' +
+    '<path d="M38 128 L36 144 L48 144 L47 128 Z M53 128 L52 144 L64 144 L62 128 Z" fill="#F08A3C"/>' +
+    '<path d="M34 144 L49 144 M51 144 L66 144" stroke-width="6" stroke="#5A3A22"/>' +
+    '<path d="M50 74 C68 74 74 96 72 112 C70 126 62 132 50 132 C38 132 30 126 28 112 C26 96 32 74 50 74 Z" fill="#F08A3C"/>' +
+    '<path d="M50 92 C60 92 64 102 63 114 C62 124 56 127 50 127 C44 127 38 124 37 114 C36 102 40 92 50 92 Z" fill="#FFF3E2" stroke="none"/>' +
+    '<path d="M32 92 C24 100 22 110 26 118" fill="none" stroke-width="9" stroke="#5A3A22"/><path d="M32 92 C24 100 22 110 26 118" fill="none" stroke-width="5" stroke="#F08A3C"/>' +
+    '<path d="M68 92 C78 88 84 80 86 70" fill="none" stroke-width="9" stroke="#5A3A22"/><path d="M68 92 C78 88 84 80 86 70" fill="none" stroke-width="5" stroke="#F08A3C"/>' +
+    '<circle cx="86" cy="68" r="5" fill="#FFF3E2"/></g>' +
+    '<g transform="translate(8 4) scale(.84)"><g stroke="#5A3A22" stroke-width="3" stroke-linejoin="round">' +
     '<path d="M22 40 L18 8 L44 28 Z" fill="#F08A3C"/><path d="M78 40 L82 8 L56 28 Z" fill="#F08A3C"/>' +
     '<path d="M50 24 C76 24 88 44 84 62 C80 80 64 90 50 90 C36 90 20 80 16 62 C12 44 24 24 50 24 Z" fill="#F08A3C"/>' +
     '<path d="M50 56 C62 56 72 66 70 76 C66 86 58 90 50 90 C42 90 34 86 30 76 C28 66 38 56 50 56 Z" fill="#FFF3E2"/></g>' +
     '<path d="M18 40 Q50 30 82 40" stroke="#2A63A8" stroke-width="7" fill="none" stroke-linecap="round"/>' +
     '<circle cx="37" cy="54" r="4.5" fill="#2B2A28"/><circle cx="63" cy="54" r="4.5" fill="#2B2A28"/>' +
-    '<ellipse cx="50" cy="66" rx="5" ry="3.6" fill="#2B2A28"/><path d="M44 74 Q50 79 56 74" stroke="#2B2A28" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+    '<ellipse cx="50" cy="66" rx="5" ry="3.6" fill="#2B2A28"/><path d="M44 74 Q50 79 56 74" stroke="#2B2A28" stroke-width="2.4" fill="none" stroke-linecap="round"/></g></svg>';
   var MON_COLORS = [['#8E7CC3', '#6B5AA6'], ['#5DB4A0', '#3F8C7A'], ['#E88AA8', '#C2607F'], ['#7FB0E0', '#4F84B8'], ['#B5C95A', '#879A33']];
   function monSVG(c) {
     return '<svg viewBox="0 0 100 100"><g stroke="' + c[1] + '" stroke-width="3" stroke-linejoin="round">' +
@@ -89,7 +104,7 @@
     $('r-mon').className = 'ar-mon'; $('r-fox').className = 'ar-fox'; $('r-shot').className = 'ar-shot'; $('r-shot').innerHTML = STAR;
     Q.hp = ROUND; arenaHP();
   }
-  function arenaHP() { $('r-hp').style.width = (Q.hp / ROUND * 100) + '%'; $('r-hp').classList.toggle('low', Q.hp <= 3); }
+  function arenaHP() { $('r-hp').style.setProperty('--hp', (Q.hp / ROUND * 100) + '%'); $('r-hp').classList.toggle('low', Q.hp <= 3); }
   function replay(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
   function arenaHit(big) {
     Q.hp = Math.max(0, Q.hp - 1);

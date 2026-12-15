@@ -501,11 +501,11 @@ html.dev-phone #game .moves { display: none; }
 .arena { flex: none; position: relative; height: 78px; margin: 6px auto 0; width: min(100% - 24px, 560px); border-radius: 18px; background: linear-gradient(#EAF4FB, #F6F1E4 70%); border: 2px solid var(--line); overflow: hidden; }
 .arena::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: #CFE3A8; border-top: 2px solid #A9C77A; }
 .ar-fox, .ar-mon { position: absolute; bottom: 4px; width: 64px; height: 64px; z-index: 1; }
-.ar-fox { left: 14px; }
+.ar-fox { left: 14px; width: 48px; height: 72px; bottom: 2px; }
 .ar-mon { right: 14px; width: 70px; height: 70px; }
 .ar-fox svg, .ar-mon svg { width: 100%; height: 100%; display: block; }
 .ar-hp { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: 42%; height: 14px; border-radius: 999px; background: #fff; border: 2px solid var(--ink-soft); overflow: hidden; z-index: 1; }
-.ar-hp i { display: block; height: 100%; width: 100%; background: var(--bad); border-radius: 999px; transition: width .35s; }
+.ar-hp i { display: block; height: 100%; width: var(--hp, 100%); background: var(--bad); border-radius: 999px; transition: width .35s; }
 .ar-hp i.low { animation: pulse 1s infinite; }
 .ar-mon .mf-hurt, .ar-mon .mf-laugh { display: none; }
 .ar-mon.hurt .mf-normal, .ar-mon.hurt-big .mf-normal, .ar-mon.down .mf-normal, .ar-mon.laugh .mf-normal { display: none; }
@@ -675,8 +675,6 @@ html.dev-phone .zone-panel { width: 100%; max-height: none; min-height: 100%; bo
 #zone-ani.munch { animation: munch .5s ease-in-out 2; }
 @keyframes munch { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.08, .92); } 60% { transform: scale(.95, 1.06); } }
 @media (prefers-reduced-motion: reduce) { #zone-ani.munch { animation: none; } }
-.zbr { display: none; }
-html.dev-phone .zbr { display: inline; }
 /* 飼養員打招呼 */
 .keeper-ov { align-items: flex-end; }
 .keeper { position: relative; width: min(100%, 760px); display: flex; align-items: flex-end; gap: 0; margin-bottom: 4vh; animation: keeper-in .45s ease-out; }
@@ -696,3 +694,32 @@ html.dev-phone .zbr { display: inline; }
   html:not(.dev-phone) .keeper { width: min(100%, 1180px); }
   html:not(.dev-phone) #keeper-text { white-space: nowrap; font-size: clamp(17px, 2.1vw, 28px); }
 }
+
+/* 寬螢幕（電腦、平板橫放）的 10 題小遊戲：左邊打怪、中間題目、右邊數字鍵盤，鍵盤不會擋住題目 */
+@media (min-width: 700px) and (min-aspect-ratio: 5/4) {
+  html:not(.dev-phone) #round { display: grid; grid-template-columns: minmax(150px, 16%) 1fr minmax(260px, 30%); grid-template-rows: auto minmax(0, 1fr); }
+  html:not(.dev-phone) #round > .hud { grid-column: 1 / -1; }
+  html:not(.dev-phone) #round > .arena { grid-column: 1; grid-row: 2; width: auto; height: auto; min-height: 260px; margin: 12px 0 12px 12px; align-self: stretch;
+    background: linear-gradient(#EAF4FB, #F6F1E4 75%); }
+  html:not(.dev-phone) #round > .calc { grid-column: 2; grid-row: 2; min-width: 0; overflow-y: auto; }
+  html:not(.dev-phone) #round:has(#r-keypad[hidden]) > .calc { grid-column: 2 / -1; }
+  html:not(.dev-phone) #round > .keypad { grid-column: 3; grid-row: 2; align-content: center; max-width: none; margin: 0; border-top: 0; border-left: 2px solid var(--line); }
+  html:not(.dev-phone) #round > .keypad button { min-height: min(84px, 15vh); }
+  /* 直的戰場：怪獸在上、狐狸在下，星星往上丟 */
+  html:not(.dev-phone) #round .ar-mon { top: 16px; right: auto; left: 50%; margin-left: -45px; width: 90px; height: 90px; bottom: auto; }
+  /* 血條變直的：放在左邊，從上往下減少 */
+  html:not(.dev-phone) #round .ar-hp { top: 20px; bottom: 34px; left: 10px; width: 16px; height: auto; transform: none; display: flex; flex-direction: column; justify-content: flex-end; }
+  html:not(.dev-phone) #round .ar-hp i { width: 100%; height: var(--hp, 100%); flex: none; transition: height .35s; }
+  html:not(.dev-phone) #round .ar-fox { left: 50%; margin-left: -50px; width: 100px; height: 150px; bottom: 8px; }
+  html:not(.dev-phone) #round .arena::after { height: 22px; }
+  html:not(.dev-phone) #round .ar-shot { left: 50%; margin-left: 14px; width: 32px; height: 32px; bottom: 120px; }
+  html:not(.dev-phone) #round .ar-shot.fly { animation-name: shotUp; }
+}
+@keyframes shotUp { 0% { opacity: 1; transform: translateY(0) rotate(0); } 90% { opacity: 1; } 100% { opacity: 0; transform: translateY(calc(-100vh + 360px)) rotate(360deg); } }
+
+/* 九九應用題的圖（盤子、線段圖） */
+.nw-pic { width: min(100%, 560px); max-height: 38vh; height: auto; }
+.nw-name { font: 700 22px var(--font); fill: var(--ink); }
+.nw-num { font: 700 24px var(--font); fill: var(--ink); }
+.nw-small { font: 700 18px var(--font); fill: var(--ink); }
+.nw-ask { fill: #D9483B; font-size: 30px; }
