@@ -136,40 +136,43 @@
   /* =====================================================
    * 地圖
    * ===================================================== */
+  /* 一關的星星（九九：九座島的星星加起來） */
+  function stageStars(s) {
+    if (s.mode !== 'nine') return (store.stages[s.id] || {}).stars || 0;
+    var t9 = 0; [2, 3, 4, 5, 6, 7, 8, 9, 0].forEach(function (t) { var r9 = store.stages['99-' + t]; if (r9 && r9.stars) t9 += r9.stars; });
+    return t9;
+  }
+  /* 一張關卡卡片（樂園區域面板裡用） */
+  function cardHTML(s) {
+    var rec = store.stages[s.id] || {}, st = rec.stars || 0;
+    var best = !rec.plays && !rec.best ? '還沒玩過' : s.mode === 'timed' ? '最多答對 ' + (rec.best || 0) + ' 題' : '最高 ' + (rec.best || 0) + ' 分';
+    var mn = s.label || modeName(s.mode), starRow = starsHTML(st);
+    if (s.mode === 'nine') { // 九九：顯示破了幾座島
+      var medals = 0;
+      [2, 3, 4, 5, 6, 7, 8, 9, 0].forEach(function (t) { var r9 = store.stages['99-' + t]; if (r9 && r9.stars) medals++; });
+      starRow = '<span class="medals">🏅 × ' + medals + '</span>'; best = '破了 ' + medals + ' / 9 座島';
+    }
+    return '<div class="cell">' + sayBtn((s.mode === 'nine' ? '' : '關卡 ' + s.id + '，') + s.name + '，' + mn + '。' + s.desc) +
+      '<button class="stage-card has-art" type="button" data-stage="' + s.id + '">' +
+      '<img class="sart" src="images/cards/' + (s.mode === 'nine' ? 'nine' : 'g' + GRADE + '-' + s.id) + '.webp" alt="" loading="lazy" onerror="this.remove()">' +
+      '<span class="sid">' + (s.mode === 'nine' ? '每天練一練' : '關卡 ' + s.id + '・' + mn) + '</span><span class="sname">' + esc(s.name) + '</span><span class="sdesc">' + esc(s.desc) + '</span>' +
+      '<span class="srow"><span class="stars">' + starRow + '</span><span class="best">' + best + '</span></span></button></div>';
+  }
+  /* 地圖：樂園平面圖（js/park.js 畫）；這裡只算總星星 */
   function renderMap() {
-    var total = 0, html = '', soon = '';
-    UNITS.forEach(function (u) {
-      var no = typeof u.id === 'number' ? '第 ' + u.id + ' 單元' : '';
-      if (!u.stages.length) {
-        soon += '<div class="soon-card"><span>' + (no ? no + ' ' : '') + esc(u.name) + '</span><span class="tag">準備中</span></div>';
-        return;
-      }
-      html += '<section class="unit"><h2 class="unit-title"><span class="no">' + no + '</span><span>' + esc(u.name) + '</span></h2><div class="stages">';
-      u.stages.forEach(function (s) {
-        var rec = store.stages[s.id] || {}, st = rec.stars || 0;
-        total += st;
-        var best = !rec.plays && !rec.best ? '還沒玩過' : s.mode === 'timed' ? '最多答對 ' + (rec.best || 0) + ' 題' : '最高 ' + (rec.best || 0) + ' 分';
-        var mn = s.label || modeName(s.mode), starRow = starsHTML(st);
-        if (s.mode === 'nine') { // 九九：顯示破了幾座島
-          var medals = 0;
-          [2, 3, 4, 5, 6, 7, 8, 9, 0].forEach(function (t) { var r9 = store.stages['99-' + t]; if (r9 && r9.stars) { medals++; total += r9.stars; } });
-          starRow = '<span class="medals">🏅 × ' + medals + '</span>'; best = '破了 ' + medals + ' / 9 座島';
-        }
-        html += '<div class="cell">' + sayBtn((s.mode === 'nine' ? '' : '關卡 ' + s.id + '，') + s.name + '，' + mn + '。' + s.desc) +
-          '<button class="stage-card has-art" type="button" data-stage="' + s.id + '">' +
-          '<img class="sart" src="images/cards/' + (s.mode === 'nine' ? 'nine' : 'g' + GRADE + '-' + s.id) + '.webp" alt="" loading="lazy" onerror="this.remove()">' +
-          '<span class="sid">' + (s.mode === 'nine' ? '每天練一練' : '關卡 ' + s.id + '・' + mn) + '</span><span class="sname">' + esc(s.name) + '</span><span class="sdesc">' + esc(s.desc) + '</span>' +
-          '<span class="srow"><span class="stars">' + starRow + '</span><span class="best">' + best + '</span></span></button></div>';
-      });
-      html += '</div></section>';
-    });
-    $('units').innerHTML = html + (soon ? '<div class="soon-grid">' + soon + '</div>' : '');
+    var total = 0;
+    UNITS.forEach(function (u) { u.stages.forEach(function (s) { total += stageStars(s); }); });
     $('total-stars').textContent = total;
+    if (App.renderPark) App.renderPark();
   }
   function modeName(m) { return { run: '跑酷', timed: '2 分鐘挑戰', spot: '小偵探', mole: '打地鼠' }[m]; }
-  $('units').addEventListener('click', function (e) {
+  /* 點關卡卡片：開始玩（先關掉區域面板） */
+  document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-stage]');
-    if (b) { var s = STAGES[b.dataset.stage]; gate(s, function () { App.modes[s.mode].open(s); }); }
+    if (!b) return;
+    var s = STAGES[b.dataset.stage]; if (!s) return;
+    hide('ov-zone');
+    gate(s, function () { App.modes[s.mode].open(s); });
   });
   /* ---------- 注音：全站改用注音字型，新出現的文字自動標上正確的破音字讀音 ---------- */
   var zyObserver = null;
@@ -217,6 +220,7 @@
     clearTimeout(countTimer);
     ['ov-tut', 'ov-pause', 'ov-end', 'ov-count', 'ov-q', 'ov-explain'].forEach(hide);
     showScreen('map'); renderMap();
+    if (App.curZone && App.openZone) App.openZone(App.curZone); // 從哪一區進去，就回到那一區
   }
 
   /* 玩之前先做一題應用題（js/word.js）；還沒載入就直接玩 */
@@ -284,7 +288,7 @@
     vgrid: vgrid, sayBtn: sayBtn, fmt: fmt, plain: plain, countdown: countdown, setDevice: setDevice, device: 'web',
     GRADE: GRADE, UNITS: UNITS, STAGES: STAGES, store: store, save: save, saveResult: saveResult,
     $: $, esc: esc, starsHTML: starsHTML, show: show, hide: hide, speak: speak, SFX: SFX,
-    showScreen: showScreen, toMap: toMap, speakThen: speakThen, pause: pause, showEnd: showEnd, renderMap: renderMap,
+    showScreen: showScreen, toMap: toMap, speakThen: speakThen, pause: pause, showEnd: showEnd, renderMap: renderMap, cardHTML: cardHTML, stageStars: stageStars,
     modes: {}
   };
   if (GRADE !== '3') {
@@ -292,7 +296,7 @@
     document.title = '數學' + gname + '上學習樂園';
     document.querySelector('.map-hero h1').innerHTML = '<span class="brand">數學</span>' + gname + '上學習樂園';
     $('grade-sub').textContent = '翰林版・' + gname + '年級上學期';
-    document.querySelector('.map-hero .say').dataset.say = '數學' + gname + '上學習樂園。選一個關卡開始練習吧！';
+    document.querySelector('.map-hero .say').dataset.say = '數學' + gname + '上學習樂園。點一個區域，玩關卡拿糧食，餵小動物吃吧！';
   }
   setDevice(detectDevice());
   renderMap();

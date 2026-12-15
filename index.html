@@ -14,20 +14,12 @@
   <!-- ===== 地圖（選關卡） ===== -->
   <main class="screen map" id="map">
     <header class="map-hero">
-      <div class="logo" aria-hidden="true">🧮</div>
+      <button class="set-btn" type="button" id="btn-set" aria-label="設定">⚙️</button>
       <h1><span class="brand">數學</span>三上學習樂園</h1>
-      <p><span id="grade-sub">南一版・三年級上學期</span> <button class="say" type="button" data-say="數學三上學習樂園。選一個關卡開始練習吧！" aria-label="念出來">🔊</button></p>
+      <p><span id="grade-sub">南一版・三年級上學期</span> <button class="say" type="button" data-say="數學三上學習樂園。點一個區域，玩關卡拿糧食，餵小動物吃吧！" aria-label="念出來">🔊</button></p>
       <div class="total">我的星星 <b id="total-stars">0</b> 顆 ⭐</div>
     </header>
-    <div class="settings">
-      <div class="dev-switch" role="group" aria-label="手機版或網頁版">
-        <button type="button" data-dev="phone">📱 手機版</button><button type="button" data-dev="web">💻 網頁版</button>
-      </div>
-      <label class="toggle"><input type="checkbox" id="opt-zhuyin"> ㄅ 注音</label>
-      <label class="toggle"><input type="checkbox" id="opt-autosay"> 🔊 自動念題目</label>
-      <label class="toggle"><input type="checkbox" id="opt-sound"> 🎵 音效</label>
-    </div>
-    <div id="units"></div>
+    <div class="park" id="park"></div>
   </main>
 
   <!-- ===== 🏃 跑酷（直向：往上跑、左右閃、撞到 Q 出題） ===== -->
@@ -280,6 +272,43 @@
   </div>
 
   <!-- ===== 結算 ===== -->
+  <!-- ===== ⚙️ 設定 ===== -->
+  <div class="overlay" id="ov-set" hidden>
+    <div class="dialog set-dlg">
+      <h2>⚙️ 設定</h2>
+      <div class="settings">
+        <div class="dev-switch" role="group" aria-label="手機版或網頁版">
+          <button type="button" data-dev="phone">📱 手機版</button><button type="button" data-dev="web">💻 網頁版</button>
+        </div>
+        <label class="toggle"><input type="checkbox" id="opt-zhuyin"> ㄅ 注音</label>
+        <label class="toggle"><input type="checkbox" id="opt-autosay"> 🔊 自動念題目</label>
+        <label class="toggle"><input type="checkbox" id="opt-sound"> 🎵 音效</label>
+      </div>
+      <button class="big-btn" type="button" id="set-close">好了</button>
+    </div>
+  </div>
+
+  <!-- ===== 樂園區域：小動物＋這區的關卡 ===== -->
+  <div class="overlay zone-ov" id="ov-zone" hidden>
+    <div class="dialog zone-panel" role="dialog" aria-labelledby="zone-name">
+      <div class="zone-top">
+        <button class="zone-back" type="button" id="zone-back">↩ 返回樂園</button>
+        <h2 id="zone-name"></h2>
+        <span id="zone-say"></span>
+      </div>
+      <div class="zone-pet">
+        <img id="zone-ani" alt="">
+        <div class="zone-info">
+          <div class="full-bar" id="zone-bar" aria-label="飽足度"></div>
+          <p class="zone-food" id="zone-food"></p>
+          <button class="big-btn feed-btn" type="button" id="zone-feed">餵牠吃</button>
+          <p class="zone-hint" id="zone-hint"></p>
+        </div>
+      </div>
+      <div class="stages zone-stages" id="zone-stages"></div>
+    </div>
+  </div>
+
   <div class="overlay" id="ov-end" hidden>
     <div class="dialog end">
       <div class="end-stars" id="end-stars"></div>
@@ -288,7 +317,7 @@
       <p class="sub" id="end-best"></p>
       <div class="end-review" id="end-review"></div>
       <button class="big-btn" type="button" id="end-again">再玩一次 🔁</button>
-      <button class="big-btn alt" type="button" id="end-map">回關卡地圖</button>
+      <button class="big-btn alt" type="button" id="end-map">回樂園</button>
     </div>
   </div>
 
@@ -309,6 +338,7 @@
   <script src="js/mole.js"></script>
   <script src="js/wordq.js"></script>
   <script src="js/word.js"></script>
+  <script src="js/park.js"></script>
   <script src="js/icons.js"></script>
 </body>
 </html>
