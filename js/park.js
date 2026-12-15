@@ -19,6 +19,10 @@
   function unitOf(z) { return App.UNITS.filter(function (u) { return String(u.id) === z.id; })[0]; }
   function zoneStars(z) { var t = 0; unitOf(z).stages.forEach(function (s) { t += App.stageStars(s); }); return t; }
   function now() { return Date.now(); }
+  /* 區域名稱：一般單元前面加「第幾單元」，例如「第一單元統計圖表」；九九、加油站不加 */
+  var CN = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+  function cnNum(n) { return n <= 10 ? CN[n] : n < 20 ? '十' + CN[n - 10] : CN[Math.floor(n / 10)] + '十' + CN[n % 10]; }
+  function title(z) { return /^\d+$/.test(z.id) && z.id !== '99' ? '第' + cnNum(+z.id) + '單元' + z.name : z.name; }
 
   /* 設施圖的位置：設施底下的草地平台中心（圖高 78% 的地方）對準草地中心；越下面（越近）畫在越前面 */
   function tileBox(l) { var w = Math.max(190, Math.min(290, l[2] * .85)), h = w * .75; return [l[0] - w / 2, l[1] - h * .74, w, h]; }
@@ -33,7 +37,7 @@
       var badge = mood === 'happy' ? '<span class="zb happy">吃飽了 ♥</span>' : food > 0 ? '<span class="zb food">有 ' + food + ' 份糧食</span>' : '<span class="zb hungry">肚子餓</span>';
       html += '<a class="zone" role="button" tabindex="0" data-zone="' + esc(z.id) + '" style="left:' + (bx[0] / MW * 100) + '%;top:' + (bx[1] / MH * 100) + '%;width:' + (bx[2] / MW * 100) + '%;height:' + (bx[3] / MH * 100) + '%;--zc:' + COLORS[i % COLORS.length] + '">' +
         '<img class="ztile" src="images/park/t' + z.animal.slice(1) + '.webp" alt="" onload="this.parentNode.classList.add(\'tiled\')" onerror="this.remove()">' +
-        imgTag(z, mood, 'zani') + '<span class="zlabel"><span class="zname">' + esc(z.name) + '</span><span class="zrow"><span class="zstar">⭐ ' + zoneStars(z) + '</span>' + badge + '</span></span></a>';
+        imgTag(z, mood, 'zani') + '<span class="zlabel"><span class="zname">' + esc(title(z)).replace('單元', '單元<br class="zbr">') + '</span><span class="zrow"><span class="zstar">⭐ ' + zoneStars(z) + '</span>' + badge + '</span></span></a>';
     });
     var first = !box.firstChild;
     box.innerHTML = '<div class="park-in"><img class="park-art" src="images/park/bg.webp" alt="">' + html + '</div>';
@@ -59,8 +63,8 @@
   function openZone(zid) {
     var z = byId[zid]; if (!z) return;
     App.curZone = zid;
-    $('zone-name').textContent = z.name;
-    $('zone-say').innerHTML = App.sayBtn(z.name + '。玩下面的關卡拿糧食，再按「餵牠吃」。');
+    $('zone-name').textContent = title(z);
+    $('zone-say').innerHTML = App.sayBtn(title(z) + '。玩下面的關卡拿糧食，再按「餵牠吃」。');
     $('zone-stages').innerHTML = unitOf(z).stages.map(App.cardHTML).join('');
     drawPanel(z);
     App.show('ov-zone');
