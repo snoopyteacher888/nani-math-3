@@ -672,3 +672,15 @@ html.dev-phone .zone-panel { width: 100%; max-height: none; min-height: 100%; bo
 @media (prefers-reduced-motion: reduce) { #zone-ani.munch { animation: none; } }
 .zbr { display: none; }
 html.dev-phone .zbr { display: inline; }
+/* 飼養員打招呼 */
+.keeper-ov { align-items: flex-end; }
+.keeper { position: relative; width: min(100%, 760px); display: flex; align-items: flex-end; gap: 0; margin-bottom: 4vh; animation: keeper-in .45s ease-out; }
+.keeper-img { flex: none; width: clamp(130px, 30vw, 260px); height: auto; margin-right: -18px; position: relative; z-index: 1; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .3)); }
+.keeper-bubble { position: relative; flex: 1; min-width: 0; background: #FFFBF0; border: 3px solid #B98A4F; border-radius: 24px; padding: 16px 18px; box-shadow: 0 8px 0 rgba(90, 60, 20, .3); margin-bottom: 30px; }
+.keeper-bubble p { margin: 0; font-size: 1.25em; line-height: 1.6; }
+.keeper-bubble .keeper-name { font-size: .9em; font-weight: 700; color: #8A5A22; margin-bottom: 4px; }
+.keeper-btns { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 12px; }
+.keeper-btns .big-btn { background: var(--brand); }
+@keyframes keeper-in { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (max-width: 480px) { .keeper { flex-direction: column; align-items: center; } .keeper-img { margin: 0 0 -14px; width: 150px; } .keeper-bubble { margin-bottom: 0; width: 100%; box-sizing: border-box; } }
+@media (prefers-reduced-motion: reduce) { .keeper { animation: none; } }

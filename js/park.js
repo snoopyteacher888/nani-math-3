@@ -11,11 +11,10 @@
     [530, 395, 150, 75], [1290, 368, 150, 70], [790, 268, 120, 55], [535, 240, 150, 75], [1400, 268, 180, 80], [305, 155, 260, 120], [1255, 150, 360, 120]];
   var COLORS = ['#FFD9A8', '#CDE8B0', '#BFE0F2', '#F6C9D4', '#E2D4F4', '#FFF0A6', '#C9EDE3', '#F9D1B8', '#D6E4C2', '#CFD8F7', '#F4DDB0', '#E9C9E6'];
   /* 還沒有圖的時候：灰色剪影（圓頭圓身的小動物） */
-  var SIL = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g fill="#B9B4AA"><circle cx="30" cy="22" r="11"/><circle cx="70" cy="22" r="11"/><ellipse cx="50" cy="74" rx="30" ry="22"/><circle cx="50" cy="42" r="26"/></g><g fill="#8E897F"><circle cx="41" cy="40" r="3.5"/><circle cx="59" cy="40" r="3.5"/><ellipse cx="50" cy="50" rx="5" ry="3.5"/></g></svg>');
   var ZONES = P.zones(App.UNITS), byId = {};
   ZONES.forEach(function (z) { byId[z.id] = z; });
   function img(z, kind) { return 'images/animals/' + z.animal + '-' + kind + '.webp'; }
-  function imgTag(z, kind, cls) { return '<img class="' + cls + '" src="' + img(z, kind) + '" alt="" onerror="this.onerror=null;this.src=\'' + SIL + '\'">'; }
+  function imgTag(z, kind, cls) { return '<img class="' + cls + '" src="' + img(z, kind) + '" alt="" onerror="this.remove()">'; }
   function unitOf(z) { return App.UNITS.filter(function (u) { return String(u.id) === z.id; })[0]; }
   function zoneStars(z) { var t = 0; unitOf(z).stages.forEach(function (s) { t += App.stageStars(s); }); return t; }
   function now() { return Date.now(); }
@@ -34,7 +33,7 @@
     order.forEach(function (i) {
       var z = ZONES[i], bx = tileBox(LAWNS[i % LAWNS.length]);
       var full = P.fullness(App.store.park, z.id, t), food = P.zone(App.store.park, z.id).food, mood = P.mood(full);
-      var badge = mood === 'happy' ? '<span class="zb happy">吃飽了 ♥</span>' : food > 0 ? '<span class="zb food">有 ' + food + ' 份糧食</span>' : '<span class="zb hungry">肚子餓</span>';
+      var badge = mood === 'happy' ? '<span class="zb happy">吃飽了 ♥</span>' : food > 0 ? '<span class="zb food">有 ' + food + ' 份糧食</span>' : '';
       html += '<a class="zone" role="button" tabindex="0" data-zone="' + esc(z.id) + '" style="left:' + (bx[0] / MW * 100) + '%;top:' + (bx[1] / MH * 100) + '%;width:' + (bx[2] / MW * 100) + '%;height:' + (bx[3] / MH * 100) + '%;--zc:' + COLORS[i % COLORS.length] + '">' +
         '<img class="ztile" src="images/park/t' + z.animal.slice(1) + '.webp" alt="" onload="this.parentNode.classList.add(\'tiled\')" onerror="this.remove()">' +
         imgTag(z, mood, 'zani') + '<span class="zlabel"><span class="zname">' + esc(title(z)).replace('單元', '單元<br class="zbr">') + '</span><span class="zrow"><span class="zstar">⭐ ' + zoneStars(z) + '</span>' + badge + '</span></span></a>';
@@ -53,7 +52,9 @@
     $('zone-bar').innerHTML = bar;
     $('zone-bar').setAttribute('aria-label', '飽足度 ' + full + ' / ' + P.FULL);
     $('zone-food').textContent = '糧食 ' + food + ' 份・飽足度 ' + full + ' / ' + P.FULL;
-    var ani = $('zone-ani'); ani.onerror = function () { ani.onerror = null; ani.src = SIL; };
+    var ani = $('zone-ani'); ani.hidden = false;
+    /* 還沒有動物圖：改放這一區的設施圖；再沒有就不放 */
+    ani.onerror = function () { ani.onerror = function () { ani.hidden = true; }; ani.src = 'images/park/t' + z.animal.slice(1) + '.webp'; };
     var want = img(z, kind || P.mood(full));
     if (ani.getAttribute('src') !== want) ani.src = want;
     var fb = $('zone-feed'), canFeed = food > 0 && full < P.FULL && !feeding;
@@ -102,4 +103,12 @@
   App.openZone = openZone;
   App.curZone = null;
   renderPark();
+
+  /* 飼養員：每次打開網站，地圖出來後跟大家打招呼（測試網址 ?debug、?nokeeper 不出現） */
+  $('keeper-ok').onclick = function () { App.hide('ov-keeper'); if ('speechSynthesis' in window) speechSynthesis.cancel(); };
+  if (!/[?&](debug|nokeeper)/.test(location.search)) {
+    setTimeout(function () {
+      if (!$('map').hidden) { App.show('ov-keeper'); App.speak($('keeper-text').textContent); }
+    }, 600);
+  }
 })();
