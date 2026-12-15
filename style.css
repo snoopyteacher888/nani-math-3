@@ -627,7 +627,7 @@ html.dev-phone .park-swipe { display: block; }
 .ztile { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(.2cqw .4cqw .3cqw rgba(30, 50, 20, .35)); }
 /* 沒有設施圖時：用色塊 */
 .zone:not(.tiled) { background: var(--zc); border-radius: 16px; border: 2px solid rgba(43, 42, 40, .3); }
-.zani { position: absolute; left: 6%; bottom: 14%; height: 38%; width: auto; aspect-ratio: 1; object-fit: contain; z-index: 1; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); }
+.zani { position: absolute; left: 2%; bottom: 24%; height: 44%; width: auto; aspect-ratio: 1; object-fit: contain; z-index: 1; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); }
 .zlabel { position: absolute; left: 50%; top: 76%; transform: translateX(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 1px;
   padding: 2px 8px 3px; border-radius: 10px; background: rgba(255, 251, 240, .95); border: 2px solid #B98A4F; box-shadow: 0 2px 0 rgba(90, 60, 20, .35); width: max-content; max-width: 160%; text-align: center; }
 .zname { font-weight: 700; font-size: 13px; font-size: clamp(12px, 1.3cqw, 18px); line-height: 1.25; }
