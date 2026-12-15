@@ -79,8 +79,8 @@
       html += '<a class="zone" role="button" tabindex="0" data-zone="' + esc(z.id) + '" style="left:' + ((cx - BW / 2) / W * 100) + '%;top:' + ((cy - BH / 2 - y0) / H * 100) + '%;width:' + (BW / W * 100) + '%;height:' + (BH / H * 100) + '%;--zc:' + COLORS[i % COLORS.length] + '">' +
         imgTag(z, mood, 'zani') + '<span class="zname">' + esc(z.name) + '</span><span class="zrow"><span class="zstar">⭐ ' + zoneStars(z) + '</span>' + badge + '</span></a>';
     });
-    box.style.aspectRatio = W + ' / ' + H;
-    box.innerHTML = bgSVG(y0, H) + html;
+    /* 用 padding 撐出高度（舊 iPad 不支援 aspect-ratio） */
+    box.innerHTML = '<div class="park-size" style="padding-top:' + (H / W * 100) + '%"></div>' + bgSVG(y0, H) + html;
   }
 
   /* ---------- 區域面板 ---------- */
