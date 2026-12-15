@@ -656,7 +656,12 @@ html.dev-phone .zone-panel { width: 100%; max-height: none; min-height: 100%; bo
 @media (max-width: 600px) { .zone-top h2 { order: 3; flex-basis: 100%; } }
 .zone-back { min-height: 48px; padding: 0 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--bg); font-weight: 700; flex: none; }
 .zone-pet { display: flex; align-items: center; gap: 16px; background: var(--bg); border-radius: 20px; padding: 12px; }
-#zone-ani { width: clamp(120px, 34%, 220px); aspect-ratio: 1; object-fit: contain; flex: none; }
+.zone-ani-box { position: relative; width: clamp(120px, 34%, 220px); flex: none; }
+#zone-ani { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; }
+.zone-new { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); margin: 0; white-space: nowrap; padding: 2px 12px; border-radius: 999px;
+  background: var(--brand); color: #fff; font-weight: 700; box-shadow: 0 3px 0 rgba(120, 60, 10, .35); animation: found-pop .6s ease-out; }
+@keyframes found-pop { 0% { transform: translateX(-50%) scale(.3); opacity: 0; } 70% { transform: translateX(-50%) scale(1.15); } 100% { transform: translateX(-50%) scale(1); } }
+.zone-ov:not(.secret) .zone-ani-box:has(.zone-new:not([hidden])) #zone-ani { animation: munch .5s ease-in-out 2; }
 .zone-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .full-bar { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
 .full-bar span { height: 18px; border-radius: 6px; background: var(--muted); border: 2px solid var(--line); }
@@ -666,7 +671,7 @@ html.dev-phone .zone-panel { width: 100%; max-height: none; min-height: 100%; bo
 .feed-btn:disabled { background: var(--muted); color: var(--ink-soft); cursor: default; }
 .zone-hint { margin: 0; color: var(--ink-soft); font-size: .9em; min-height: 1.4em; }
 .zone-stages { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-@media (max-width: 480px) { .zone-pet { flex-direction: column; } #zone-ani { width: 150px; } .zone-info { width: 100%; } }
+@media (max-width: 480px) { .zone-pet { flex-direction: column; } .zone-ani-box { width: 150px; } .zone-info { width: 100%; } }
 #zone-ani.munch { animation: munch .5s ease-in-out 2; }
 @keyframes munch { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.08, .92); } 60% { transform: scale(.95, 1.06); } }
 @media (prefers-reduced-motion: reduce) { #zone-ani.munch { animation: none; } }
@@ -684,3 +689,10 @@ html.dev-phone .zbr { display: inline; }
 @keyframes keeper-in { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (max-width: 480px) { .keeper { flex-direction: column; align-items: center; } .keeper-img { margin: 0 0 -14px; width: 150px; } .keeper-bubble { margin-bottom: 0; width: 100%; box-sizing: border-box; } }
 @media (prefers-reduced-motion: reduce) { .keeper { animation: none; } }
+/* 飼養員的話：網頁版兩行（逗號後換行），手機版自動換行 */
+.kbr { display: none; }
+@media (min-width: 900px) {
+  html:not(.dev-phone) .kbr { display: inline; }
+  html:not(.dev-phone) .keeper { width: min(100%, 1180px); }
+  html:not(.dev-phone) #keeper-text { white-space: nowrap; font-size: clamp(17px, 2.1vw, 28px); }
+}

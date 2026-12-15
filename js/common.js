@@ -254,7 +254,8 @@
     $('end-stars').innerHTML = starsHTML(o.stars);
     $('end-title').textContent = o.title;
     var lf = App.lastFood, fz = lf && lf.got ? window.ParkCore.zones(UNITS).filter(function (z) { return z.id === lf.zone; })[0] : null;
-    $('end-score').innerHTML = o.scoreHTML + (fz ? '<span class="end-food"><img src="images/animals/' + fz.animal + '-food.webp" alt="" onerror="this.remove()">得到 <b>' + lf.got + '</b> 份糧食，回樂園餵「' + esc(fz.name) + '」的小動物吧！</span>' : '');
+    var P0 = window.ParkCore;
+    $('end-score').innerHTML = o.scoreHTML + (fz ? '<span class="end-food"><img src="images/animals/' + fz.animal + '-food.webp" alt="" onerror="this.remove()">得到 <b>' + lf.got + '</b> 份糧食，' + (P0.zone(store.park, String(fz.id)).isNew ? '發現隱藏版動物了！回樂園看看「' + esc(fz.name) + '」住著誰吧！' : '回樂園餵「' + esc(fz.name) + '」的小動物吧！') + '</span>' : '');
     App.lastFood = null;
     $('end-record').hidden = !o.isRecord;
     $('end-best').textContent = o.bestText || '';

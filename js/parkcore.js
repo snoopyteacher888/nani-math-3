@@ -4,6 +4,7 @@
  * 每個有關卡的單元是一個區域，第 i 區住動物 a{i%13+1}（13 隻，四個年級共用，圖在 images/animals/）。
  * 玩完一關拿到幾顆星就得到幾份糧食，只能餵那一區的動物。
  * 飽足度 0～10：餵一次用 1 份糧食、+1；10 是吃飽開心。每過 1 天 −5（大約 2 天就又餓了），最低 0。
+ * 隱藏版動物：一區第一次拿到糧食才「發現」那隻動物（found），第一次打開時跳「發現新動物！」（isNew，只一次）。
  * 記在這台裝置上（全班一起養）。
  */
 (function (root) {
@@ -29,7 +30,14 @@
     var z = zone(state, zid), days = Math.floor(Math.max(0, now - z.at) / DAY);
     return z.at ? Math.max(0, z.full - DROP * days) : z.full;
   }
-  function addFood(state, zid, n) { var z = zone(state, zid); z.food += Math.max(0, n | 0); return z.food; }
+  function found(state, zid) { var z = zone(state, zid); return !!(z.found || z.food > 0 || z.full > 0 || z.at); }
+  function addFood(state, zid, n) {
+    var z = zone(state, zid), add = Math.max(0, n | 0);
+    if (add && !found(state, zid)) { z.found = true; z.isNew = true; }
+    z.food += add; return z.food;
+  }
+  /* 有新發現就回傳 true，並且記下已經看過 */
+  function takeNew(state, zid) { var z = zone(state, zid); if (!z.isNew) return false; delete z.isNew; return true; }
   function feed(state, zid, now) {
     var z = zone(state, zid), cur = fullness(state, zid, now);
     if (z.food <= 0 || cur >= FULL) return { ok: false, full: cur, food: z.food };
@@ -38,7 +46,7 @@
   }
   function mood(full) { return full >= FULL ? 'happy' : 'hungry'; }
 
-  var api = { zones: zones, zoneOfStage: zoneOfStage, blank: blank, zone: zone, fullness: fullness, addFood: addFood, feed: feed, mood: mood, FULL: FULL };
+  var api = { zones: zones, zoneOfStage: zoneOfStage, blank: blank, zone: zone, fullness: fullness, addFood: addFood, feed: feed, found: found, takeNew: takeNew, mood: mood, FULL: FULL };
   root.ParkCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

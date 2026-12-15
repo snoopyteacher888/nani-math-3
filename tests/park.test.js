@@ -48,4 +48,19 @@ assert.ok(r2.ok); assert.strictEqual(r2.full, 6);
 
 // 舊存檔沒有 park 也不會壞
 assert.deepStrictEqual(P.zone(P.blank(), '1'), { food: 0, full: 0, at: 0 });
+// 隱藏版動物：第一次拿到這區的糧食才「發現」，只算一次新發現
+const h = P.blank();
+assert.strictEqual(P.found(h, '2'), false, '還沒拿過糧食：沒發現');
+assert.strictEqual(P.addFood(h, '2', 0), 0);
+assert.strictEqual(P.found(h, '2'), false, '0 份不算');
+P.addFood(h, '2', 2);
+assert.strictEqual(P.found(h, '2'), true);
+assert.strictEqual(P.takeNew(h, '2'), true, '第一次看到是新發現');
+assert.strictEqual(P.takeNew(h, '2'), false, '只算一次');
+P.addFood(h, '2', 1);
+assert.strictEqual(P.takeNew(h, '2'), false, '再拿糧食不算新發現');
+// 舊存檔：已經有糧食或餵過的區域，算已經發現（不跳新發現）
+const old = { zones: { '3': { food: 0, full: 4, at: t }, '4': { food: 2, full: 0, at: 0 } } };
+assert.strictEqual(P.found(old, '3'), true); assert.strictEqual(P.found(old, '4'), true);
+assert.strictEqual(P.takeNew(old, '3'), false);
 console.log('全部通過');

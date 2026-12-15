@@ -36,7 +36,7 @@
       var badge = mood === 'happy' ? '<span class="zb happy">吃飽了 ♥</span>' : food > 0 ? '<span class="zb food">有 ' + food + ' 份糧食</span>' : '';
       html += '<a class="zone" role="button" tabindex="0" data-zone="' + esc(z.id) + '" style="left:' + (bx[0] / MW * 100) + '%;top:' + (bx[1] / MH * 100) + '%;width:' + (bx[2] / MW * 100) + '%;height:' + (bx[3] / MH * 100) + '%;--zc:' + COLORS[i % COLORS.length] + '">' +
         '<img class="ztile" src="images/park/t' + z.animal.slice(1) + '.webp" alt="" onload="this.parentNode.classList.add(\'tiled\')" onerror="this.remove()">' +
-        imgTag(z, mood, 'zani') + '<span class="zlabel"><span class="zname">' + esc(title(z)).replace('單元', '單元<br class="zbr">') + '</span><span class="zrow"><span class="zstar">⭐ ' + zoneStars(z) + '</span>' + badge + '</span></span></a>';
+        (P.found(App.store.park, z.id) ? imgTag(z, mood, 'zani') : '') + '<span class="zlabel"><span class="zname">' + esc(title(z)).replace('單元', '單元<br class="zbr">') + '</span><span class="zrow"><span class="zstar">⭐ ' + zoneStars(z) + '</span>' + badge + '</span></span></a>';
     });
     var first = !box.firstChild;
     box.innerHTML = '<div class="park-in"><img class="park-art" src="images/park/bg.webp" alt="">' + html + '</div>';
@@ -52,7 +52,15 @@
     $('zone-bar').innerHTML = bar;
     $('zone-bar').setAttribute('aria-label', '飽足度 ' + full + ' / ' + P.FULL);
     $('zone-food').textContent = '糧食 ' + food + ' 份・飽足度 ' + full + ' / ' + P.FULL;
-    var ani = $('zone-ani'); ani.hidden = false;
+    var ani = $('zone-ani'), got = P.found(App.store.park, z.id);
+    ani.hidden = false;
+    ['zone-bar', 'zone-food', 'zone-feed'].forEach(function (id) { $(id).hidden = !got; });
+    $('ov-zone').classList.toggle('secret', !got);
+    if (!got) { /* 隱藏版動物：還沒拿到這區的飼料，只看得到設施 */
+      ani.onerror = null; ani.src = 'images/park/t' + z.animal.slice(1) + '.webp';
+      $('zone-hint').textContent = '這裡住著一隻隱藏版動物！玩下面的關卡拿到飼料，牠就會出來。';
+      return;
+    }
     /* 還沒有動物圖：改放這一區的設施圖；再沒有就不放 */
     ani.onerror = function () { ani.onerror = function () { ani.hidden = true; }; ani.src = 'images/park/t' + z.animal.slice(1) + '.webp'; };
     var want = img(z, kind || P.mood(full));
@@ -67,6 +75,9 @@
     $('zone-name').textContent = title(z);
     $('zone-say').innerHTML = App.sayBtn(title(z) + '。玩下面的關卡拿糧食，再按「餵牠吃」。');
     $('zone-stages').innerHTML = unitOf(z).stages.map(App.cardHTML).join('');
+    var isNew = P.takeNew(App.store.park, z.id);
+    $('zone-new').hidden = !isNew;
+    if (isNew) { App.save(); setTimeout(function () { App.SFX.win(); }, 300); }
     drawPanel(z);
     App.show('ov-zone');
     $('ov-zone').scrollTop = 0;
@@ -108,7 +119,7 @@
   $('keeper-ok').onclick = function () { App.hide('ov-keeper'); if ('speechSynthesis' in window) speechSynthesis.cancel(); };
   if (!/[?&](debug|nokeeper)/.test(location.search)) {
     setTimeout(function () {
-      if (!$('map').hidden) { App.show('ov-keeper'); App.speak($('keeper-text').textContent); }
+      if (!$('map').hidden) App.show('ov-keeper'); // 不自動念，按 🔊 才念
     }, 600);
   }
 })();
