@@ -618,7 +618,10 @@ html.zhuyin .w-text { line-height: 2.4; }
 .park-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 .park-swipe { display: none; }
 .zone { position: absolute; display: block; text-decoration: none; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .15s; }
-.zone:hover { transform: translateY(-4px) scale(1.03); z-index: 5; }
+/* 魔王城堡很大：放在其他區域下面，才不會蓋住旁邊區域的名字 */
+.zone { z-index: 1; }
+.zone.zone-boss { z-index: 0; }
+.zone:hover, .zone.zone-boss:hover { transform: translateY(-4px) scale(1.03); z-index: 5; }
 .zone:active { transform: translateY(1px); }
 .zone:focus-visible { outline: 4px solid #fff; outline-offset: 2px; border-radius: 16px; }
 .ztile { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(.2cqw .4cqw .3cqw rgba(30, 50, 20, .35)); }

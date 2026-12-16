@@ -24,10 +24,10 @@
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* 無痕模式等：不存 */ } }
 
-  /* 飼養員角色：學生自己選女生或男生。圖片 src 先找 .webp（正式畫好的），沒有就用 fb（暫代圖） */
+  /* 飼養員角色：學生自己選女生（貝貝）或男生（樂樂）。圖片 src 先找 .webp（正式畫好的），沒有就用 fb（暫代圖） */
   var KEEPERS = {
-    girl: { name: '女生飼養員', src: 'images/keeper.webp' },
-    boy: { name: '男生飼養員', src: 'images/keeper-boy.webp', fb: 'images/keeper-boy.svg' }
+    girl: { name: '貝貝', src: 'images/keeper.webp' },
+    boy: { name: '樂樂', src: 'images/keeper-boy.webp', fb: 'images/keeper-boy.svg' }
   };
   function keeperOf() { return KEEPERS[store.keeper] ? store.keeper : 'girl'; }
   function setKeeper(who) { if (KEEPERS[who]) { store.keeper = who; save(); syncKeeper(); } }
