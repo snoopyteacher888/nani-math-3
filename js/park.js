@@ -222,6 +222,8 @@
   });
   window.addEventListener('resize', function () { fit(); });
   $('zone-back').onclick = closeZone;
+  /* 點白色面板外面（地圖那一圈）也能回樂園 */
+  $('ov-zone').addEventListener('click', function (e) { if (e.target === this) closeZone(); });
   $('zone-feed').onclick = feed;
   $('btn-set').onclick = function () { App.show('ov-set'); };
   $('set-close').onclick = function () { App.hide('ov-set'); };
