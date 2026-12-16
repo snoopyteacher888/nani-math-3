@@ -185,11 +185,12 @@
       <button class="hud-btn help" id="help-mono" type="button" aria-label="再看一次說明">📖</button>
       <button class="hud-btn scratch-btn" type="button" data-scratch aria-label="計算紙">✏️</button>
       <div class="hud-mid"><span id="mn-title"></span><span class="left" id="mn-prog"></span></div>
-      <div class="score">🪙 <b id="mn-coins">0</b></div>
+      <div class="score"><span class="mn-gold" aria-label="金幣"></span><b id="mn-coins">0</b></div>
     </header>
     <div class="mono-wrap">
       <div class="mono-board" id="mn-board"></div>
       <main class="mono-q" id="mn-q">
+        <div class="mn-sheet">
         <p class="mn-turn" id="mn-turn" hidden></p>
         <p class="mn-unit" id="mn-unit"></p>
         <div class="qtext"><button class="say" type="button" id="mn-say" aria-label="念題目">🔊</button><span id="mn-text"></span></div>
@@ -197,6 +198,7 @@
         <div class="read-bar" id="mn-read" hidden><i></i><span></span></div>
         <div class="mn-opts" id="mn-opts"></div>
         <div class="r-fb mn-fb" id="mn-fb" hidden></div>
+        </div>
       </main>
     </div>
   </section>
