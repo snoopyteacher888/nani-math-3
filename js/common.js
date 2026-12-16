@@ -24,6 +24,34 @@
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* 無痕模式等：不存 */ } }
 
+  /* 飼養員角色：學生自己選女生或男生。圖片 src 先找 .webp（正式畫好的），沒有就用 fb（暫代圖） */
+  var KEEPERS = {
+    girl: { name: '女生飼養員', src: 'images/keeper.webp' },
+    boy: { name: '男生飼養員', src: 'images/keeper-boy.webp', fb: 'images/keeper-boy.svg' }
+  };
+  function keeperOf() { return KEEPERS[store.keeper] ? store.keeper : 'girl'; }
+  function setKeeper(who) { if (KEEPERS[who]) { store.keeper = who; save(); syncKeeper(); } }
+  function keeperImg(who, cls, attrs) {
+    var k = KEEPERS[who] || KEEPERS.girl;
+    return '<img class="' + (cls || '') + '" src="' + k.src + '" alt="" draggable="false" ' + (attrs || '') +
+      (k.fb ? ' onerror="this.onerror=null;this.src=\'' + k.fb + '\'"' : '') + '>';
+  }
+  /* 把畫面上所有「目前飼養員」的圖換成選好的那一位 */
+  function syncKeeper() {
+    var k = KEEPERS[keeperOf()];
+    document.querySelectorAll('img[data-keeper]').forEach(function (im) {
+      if (im.getAttribute('src') === k.src) return;
+      im.onerror = k.fb ? function () { im.onerror = null; im.src = k.fb; } : null;
+      im.src = k.src;
+    });
+    document.querySelectorAll('[data-pick-keeper]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.pickKeeper === keeperOf() ? 'true' : 'false'); });
+    document.querySelectorAll('[data-keeper-name]').forEach(function (n) { n.textContent = k.name; });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-pick-keeper]'); if (!b) return;
+    setKeeper(b.dataset.pickKeeper); if (App.SFX) App.SFX.pick();
+  });
+
   /* 記錄一局的結果；回傳 { rec, isRecord } */
   function saveResult(id, stars, score) {
     var rec = store.stages[id] || {}, isRecord = score > (rec.best || 0);
@@ -296,6 +324,7 @@
     GRADE: GRADE, UNITS: UNITS, STAGES: STAGES, store: store, save: save, saveResult: saveResult,
     $: $, esc: esc, starsHTML: starsHTML, show: show, hide: hide, speak: speak, SFX: SFX,
     showScreen: showScreen, toMap: toMap, speakThen: speakThen, pause: pause, showEnd: showEnd, renderMap: renderMap, cardHTML: cardHTML, stageStars: stageStars,
+    KEEPERS: KEEPERS, keeperOf: keeperOf, setKeeper: setKeeper, keeperImg: keeperImg, syncKeeper: syncKeeper,
     modes: {}
   };
   if (GRADE !== '3') {
@@ -308,4 +337,5 @@
   setDevice(detectDevice());
   renderMap();
   applyZhuyin();
+  syncKeeper();
 })();

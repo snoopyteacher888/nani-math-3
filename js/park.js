@@ -80,7 +80,7 @@
     });
     var first = !box.firstChild, sl = box.scrollLeft, st = box.scrollTop;
     box.innerHTML = '<div class="park-in"><img class="park-art" src="images/park/bg.webp" alt="" draggable="false">' + html +
-      '<div class="walker" id="walker" aria-hidden="true"><div class="wk-flip"><img src="images/keeper.webp" alt="" draggable="false"></div></div></div>';
+      '<div class="walker" id="walker" aria-hidden="true"><div class="wk-flip">' + App.keeperImg(App.keeperOf(), '', 'data-keeper') + '</div></div></div>';
     fit(); placeWalker();
     if (first) setTimeout(function () { fit(); box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2; box.scrollTop = (box.scrollHeight - box.clientHeight) / 2; }, 0);
     else { box.scrollLeft = sl; box.scrollTop = st; }
