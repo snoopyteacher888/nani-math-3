@@ -48,8 +48,10 @@
     return out[0] === from ? out : [from, to];
   }
   function nearest(x, y) { var best = 'gate', bd = Infinity; for (var k in ROADS) { var d = Math.hypot(ROADS[k][0] - x, ROADS[k][1] - y); if (d < bd) { bd = d; best = k; } } return best; }
-  /* 魔王大富翁：大門兩邊的森林裡各一座大城堡（比一般區域大），不佔原本的草地 [中心x, 底部y, 寬]；飼養員停在門口廣場 */
-  var BOSS = [[265, 975, 380], [1335, 975, 380]], BOSS_STOPS = [['pl', 470, 950], ['pr', 1130, 950]];
+  /* 魔王大富翁：在樂園最深處（地圖最上面）[中心x, 底部y, 寬]。
+     一號在瀑布左邊的森林；二號在右上角（第 13 塊草地的位置，只有沒有魔王關的四年級會用到那塊草地）。
+     遠的地方畫小一點；飼養員走到城堡前面的步道停下來。 */
+  var BOSS = [[730, 208, 280], [1265, 215, 300]], BOSS_STOPS = [['nw', 735, 220], ['t2', 1110, 185]];
   function bossNo(z) { return +z.id.replace('boss', '') || 1; }
   function stopOf(zid) { var z = byId[zid]; if (z && z.boss) return BOSS_STOPS[(bossNo(z) - 1) % 2]; var i = ZONES.indexOf(z); return STOPS[(i < 0 ? 0 : i) % STOPS.length]; }
   var W = { x: 800, y: 905, node: 'gate', left: false, anim: null };
