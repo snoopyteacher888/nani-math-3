@@ -52,6 +52,8 @@
      一號在瀑布左邊的森林；二號在右上角（第 13 塊草地的位置，只有沒有魔王關的四年級會用到那塊草地）。
      遠的地方畫小一點；飼養員走到城堡前面的步道停下來。 */
   var BOSS = [[730, 208, 280], [1265, 215, 300]], BOSS_STOPS = [['nw', 735, 220], ['t2', 1110, 185]];
+  /* 四年級一般區域有 13 個，右上角那塊草地有人用了：二號改放左上角的森林 */
+  if (ZONES.filter(function (z) { return !z.boss; }).length > 12) { BOSS[1] = [125, 240, 250]; BOSS_STOPS[1] = ['l10', 265, 250]; }
   function bossNo(z) { return +z.id.replace('boss', '') || 1; }
   function stopOf(zid) { var z = byId[zid]; if (z && z.boss) return BOSS_STOPS[(bossNo(z) - 1) % 2]; var i = ZONES.indexOf(z); return STOPS[(i < 0 ? 0 : i) % STOPS.length]; }
   var W = { x: 800, y: 905, node: 'gate', left: false, anim: null };

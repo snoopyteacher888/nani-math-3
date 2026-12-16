@@ -2,8 +2,8 @@
 globalThis.window = undefined;
 for (const f of ['questions.js', 'questions56.js', 'questions4.js', 'ninew.js', 'monoq.js']) require('../js/' + f);
 const assert = require('assert'), M = globalThis.MathQ, mono = M.mono;
-const lists = { 3: M.UNITS, 5: M.G5, 6: M.G6 };
-for (const g of ['3', '5', '6']) {
+const lists = { 3: M.UNITS, 4: M.G4, 5: M.G5, 6: M.G6 };
+for (const g of ['3', '4', '5', '6']) {
   const bosses = lists[g].filter(u => u.boss);
   assert.strictEqual(bosses.length, 2, 'G' + g + ' 要有兩個魔王關');
   assert.ok(lists[g].slice(-2).every(u => u.boss), '魔王關要放在最後面，原本的區域位置才不會變');
@@ -23,5 +23,4 @@ for (const g of ['3', '5', '6']) {
     });
   });
 }
-assert.ok(!M.G4.some(u => u.boss), '四年級沒有魔王關');
 console.log('魔王大富翁：全部通過');
