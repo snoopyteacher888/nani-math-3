@@ -915,3 +915,6 @@ html.dev-phone #mono .mn-pad { flex: none; height: 300px; }
 html:not(.dev-phone) #mono #mn-q .qtext { font-size: clamp(20px, 3.4vmin, 36px); }
 html:not(.dev-phone) #mono #mn-opts .qa { font-size: clamp(20px, 3.2vmin, 32px); min-height: clamp(56px, 8vmin, 84px); }
 html:not(.dev-phone) #mono .mn-sheet { justify-content: center; }
+/* 關卡卡片加寬，字不要擠成一直條 */
+.zone-stages { grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); }
+.zone-stages .stage-card .sname { font-size: 1.2em; }

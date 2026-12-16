@@ -1,11 +1,11 @@
 /*
- * 先做一題應用題，才能玩（練閱讀理解和推理）
+ * 📝 應用題關卡（mode: 'word'）：練閱讀理解和推理
  *
- * 點任何關卡（和「再玩一次」「重新開始」）之前，先做 1 題「該單元」的應用題（題庫在 js/wordq.js）：
+ * 每個單元都有一關「應用題挑戰」（common.js 自動加上），連做 3 題「該單元」的應用題（題庫在 js/wordq.js）：
  *   第 1 步 點出問的是哪一句 → 第 2 步 選算法（兩步驟的題目選兩次）→ 最後算出答案
  * 每一步答錯會說明再重來；錯兩次會把答案標出來，一定做得完。
- * 學輔班很多孩子共用一台電腦，所以不記任何東西：誰要玩，誰就先做一題。
- * 網址加 ?noword 可以跳過（測試用）。
+ * 星星看答錯幾次（0～1 次 3 顆、4 次以內 2 顆），糧食是星星的 2 倍。
+ * （以前是玩每個關卡前都要先做一題，已經拿掉了。）
  *
  * 也提供 App.scratch：螢幕上的計算紙（半透明，蓋在題目上還看得到題目）。
  */
@@ -22,17 +22,40 @@
   function same(a, b) { return Math.abs(a - b) < 1e-6; }
 
   /* ---------- 入口：App.gate(關卡, 做完要做的事) ---------- */
-  App.gate = function (s, cb) {
-    App.curStage = s;
-    var gen = s && s.unit && BANK[String(s.unit.id)];
-    if (SKIP || !gen) return cb();
-    var prev = ['map', 'game', 'timed', 'spot', 'round', 'nine', 'mole', 'mono'].filter(function (id) { return !$(id).hidden; })[0] || 'map';
-    W = { p: gen(), cb: cb, prev: prev, phase: 'ask', op: 0, tries: 0, vals: ['', ''], cur: 0, work: [] };
+  /* 以前玩每個關卡前都要先做一題應用題；現在拿掉了，改成每個單元有一關「應用題」（mode: 'word'） */
+  App.gate = function (s, cb) { App.curStage = s; cb(); };
+
+  /* ---------- 應用題關卡：連做 S.n 題，看錯幾次給星星，糧食加倍（common.js saveResult 的 food） ---------- */
+  var S = null;
+  App.modes.word = { open: function (s) { startSet(s); } };
+  function startSet(s) {
+    var gen = BANK[String(s.unit.id)]; if (!gen) return App.toMap();
+    S = { stage: s, gen: gen, n: s.n || 3, k: 0, miss: 0, wrongList: [] };
+    nextProblem();
+  }
+  function nextProblem() {
+    S.k++;
+    W = { p: S.gen(), cb: afterOne, prev: 'map', phase: 'ask', op: 0, tries: 0, vals: ['', ''], cur: 0, work: [], missed: false };
     App.showScreen('word');
-    App.scratch.clear();
+    App.scratch.clear(); $('w-fb').hidden = true;
     render();
     if (App.store.autoSay) speak(allSay());
-  };
+  }
+  function afterOne(w) {
+    if (!S) return;
+    if (w.missed) S.wrongList.push(w.p);
+    if (S.k < S.n) return nextProblem();
+    var s = S.stage, miss = S.miss, stars = miss <= 1 ? 3 : miss <= 4 ? 2 : 1, score = Math.max(10, 100 - miss * 10);
+    var r = App.saveResult(s.id, stars, score), rv = S.wrongList;
+    var title = stars === 3 ? '應用題全部過關！太厲害了！' : stars === 2 ? '應用題完成！很棒喔！' : '應用題完成了！多練習會更厲害！';
+    App.showEnd({
+      stars: stars, title: title, scoreHTML: '做完 <b>' + S.n + '</b> 題・答錯 <b>' + miss + '</b> 次', isRecord: r.isRecord,
+      bestText: '這關最高紀錄：' + r.rec.best + ' 分',
+      reviewHTML: rv.length ? '<h3>要再想一想的題目</h3><ul>' + rv.map(function (p) { return '<li>' + fmt(p.sents.join('')) + ' → <b>' + fmt(String(p.ans)) + (p.unit ? ' ' + esc(p.unit) : '') + '</b></li>'; }).join('') + '</ul>' : '',
+      again: function () { startSet(s); }, say: title
+    });
+    S = null;
+  }
   function allSay() { return sayText(W.p.sents.join('')); }
 
   /* ---------- 畫面 ---------- */
@@ -50,7 +73,7 @@
     $('w-text').className = 'w-text phase-' + W.phase;
     markNums();
     $('w-work').innerHTML = W.work && W.work.length ? '<span class="w-work-h">算法</span>' + W.work.map(function (w, i) { return '<span class="w-line">' + (W.work.length > 1 ? (i + 1) + '. ' : '') + fmt(w) + '</span>'; }).join('') : '';
-    $('w-prog').textContent = W.phase === 'done' ? '完成了！' : '第 ' + stepNo() + ' 步／共 ' + totalSteps() + ' 步';
+    $('w-prog').textContent = (S ? '第 ' + S.k + ' 題／共 ' + S.n + ' 題・' : '') + (W.phase === 'done' ? '完成了！' : '第 ' + stepNo() + ' 步／共 ' + totalSteps() + ' 步');
     var pr = prompt();
     $('w-prompt').innerHTML = fmt(pr); $('w-psay').dataset.say = sayText(pr);
     renderArea();
@@ -80,13 +103,13 @@
         (p.unit ? '<span class="w-unit">' + esc(p.unit) + '</span>' : '') + '</div>';
       $('w-dot').style.visibility = !frac && String(p.ans).indexOf('.') > 0 ? 'visible' : 'hidden';
     } else { // done
-      a.innerHTML = '<div class="w-done"><p class="ex-line">' + fmt(p.explain) + '</p><button class="big-btn go-btn" type="button" id="w-go">開始玩 ▶</button></div>';
+      a.innerHTML = '<div class="w-done"><p class="ex-line">' + fmt(p.explain) + '</p><button class="big-btn go-btn" type="button" id="w-go">' + (S && S.k < S.n ? '下一題 ▶' : '看結果 ▶') + '</button></div>';
     }
   }
   function fb(text, cls) { var el = $('w-fb'); el.innerHTML = fmt(text); el.className = 'w-fb ' + (cls || ''); el.hidden = !text; if (text) { el.classList.remove('shake'); void el.offsetWidth; if (cls === 'bad') el.classList.add('shake'); } }
   function next(phase) { W.phase = phase; W.tries = 0; render(); }
   function good(msg) { SFX.good(); fb(msg, 'good'); }
-  function bad(msg) { SFX.bad(); W.tries++; fb(msg, 'bad'); render(); speak(sayText(msg)); }
+  function bad(msg) { SFX.bad(); W.tries++; W.missed = true; if (S) S.miss++; fb(msg, 'bad'); render(); speak(sayText(msg)); }
 
   /* ---------- 第 1 步：問的是哪一句 ---------- */
   $('w-text').addEventListener('click', function (e) {
@@ -128,7 +151,7 @@
     if (frac) { if (W.vals[0] === '' || W.vals[1] === '' || +W.vals[1] === 0) { bad('分子和分母都要填喔。'); return; } got = +W.vals[0] / +W.vals[1]; }
     else { if (W.vals[0] === '') { bad('先填答案喔。'); return; } got = parseFloat(W.vals[0]); }
     if (same(got, val(p.ans))) { SFX.win(); W.phase = 'done'; fb('答對了！太棒了！', 'good'); render(); speak('答對了！' + sayText(p.explain)); return; }
-    if (W.tries >= 1) { SFX.bad(); W.phase = 'done'; fb('答案是 ' + p.ans + (p.unit ? ' ' + p.unit : '') + '。看看下面怎麼算，下次一定可以！', 'bad'); render(); speak(sayText('答案是' + p.ans + p.unit + '。' + p.explain)); return; }
+    if (W.tries >= 1) { SFX.bad(); W.missed = true; if (S) S.miss++; W.phase = 'done'; fb('答案是 ' + p.ans + (p.unit ? ' ' + p.unit : '') + '。看看下面怎麼算，下次一定可以！', 'bad'); render(); speak(sayText('答案是' + p.ans + p.unit + '。' + p.explain)); return; }
     bad('還不對，再算一次。可以用計算紙列直式喔。');
   }
   $('w-keypad').addEventListener('click', function (e) { var b = e.target.closest('[data-wk]'); if (b) key(b.dataset.wk); });
@@ -141,10 +164,10 @@
   });
   function finish() {
     var w = W; W = null; App.scratch.close(); App.scratch.clear(); $('w-fb').hidden = true;
-    App.showScreen(w.prev); w.cb();
+    w.cb(w);
   }
   $('w-say').onclick = function () { if (W) speak(allSay()); };
-  $('w-back').onclick = function () { W = null; App.scratch.close(); App.toMap(); };
+  $('w-back').onclick = function () { W = null; S = null; App.scratch.close(); App.toMap(); };
   $('w-scratch').onclick = function () { App.scratch.open(); };
 
   /* =====================================================

@@ -8,6 +8,12 @@
   /* 年級：學習樂園的五、六年級數學還沒有課本單元，先用 ?grade=5 / ?grade=6 打開「只有九九乘法」的版本（自己的紀錄、預設不加注音） */
   var GRADE = (/[?&]grade=([3456])\b/.exec(location.search) || [])[1] || window.SITE_GRADE || '3'; // 每個網站的 js/site.js 設定年級
   var UNITS = GRADE === '4' ? window.MathQ.G4 : GRADE === '5' ? window.MathQ.G5 : GRADE === '6' ? window.MathQ.G6 : window.MathQ.UNITS; // 四、五、六年級：翰林版
+  /* 每個單元都有一關「應用題」（題庫 js/wordq.js、玩法 js/word.js）：連做 3 題，糧食加倍 */
+  var WBANK = ((window.MathQ || {}).WORD || {})[GRADE] || {};
+  UNITS.forEach(function (u) {
+    if (u.boss || !WBANK[String(u.id)] || u.stages.some(function (s) { return s.mode === 'word'; })) return;
+    u.stages.push({ id: u.id + '-w', mode: 'word', label: '應用題', food: 2, n: 3, name: '應用題挑戰', desc: '讀懂題目、一步一步算，連做 3 題。糧食加倍！' });
+  });
   var STAGES = {};
   UNITS.forEach(function (u) { u.stages.forEach(function (s) { s.unit = u; s.mode = s.mode || 'run'; STAGES[s.id] = s; }); });
 
@@ -59,7 +65,7 @@
     rec.best = Math.max(rec.best || 0, score);
     rec.plays = (rec.plays || 0) + 1;
     // 樂園：拿到幾顆星就得到那一區幾份糧食
-    var zid = window.ParkCore.zoneOfStage(id, STAGES), got = zid && stars > 0 ? stars : 0, unit = STAGES[id] && STAGES[id].unit;
+    var zid = window.ParkCore.zoneOfStage(id, STAGES), got = zid && stars > 0 ? stars * ((STAGES[id] && STAGES[id].food) || 1) : 0, unit = STAGES[id] && STAGES[id].unit;
     if (unit && unit.boss) { // 魔王大富翁：合併的每個單元都得到糧食
       var ms = unit.members.map(function (m) { return String(m.id); });
       if (got) ms.forEach(function (m) { window.ParkCore.addFood(store.park, m, got); });
@@ -186,10 +192,10 @@
       [2, 3, 4, 5, 6, 7, 8, 9, 0].forEach(function (t) { var r9 = store.stages['99-' + t]; if (r9 && r9.stars) medals++; });
       starRow = '<span class="medals">🏅 × ' + medals + '</span>'; best = '破了 ' + medals + ' / 9 座島';
     }
-    return '<div class="cell' + (s.mode === 'mono' ? ' cell-wide' : '') + '">' + sayBtn((s.mode === 'nine' || s.mode === 'mono' ? '' : '關卡 ' + s.id + '，') + s.name + '，' + mn + '。' + s.desc) +
+    return '<div class="cell' + (s.mode === 'mono' ? ' cell-wide' : '') + '">' + sayBtn((s.mode === 'nine' || s.mode === 'mono' || s.mode === 'word' ? '' : '關卡 ' + s.id + '，') + s.name + '，' + mn + '。' + s.desc) +
       '<button class="stage-card has-art' + (s.mode === 'mono' ? ' mono-card' : '') + '" type="button" data-stage="' + s.id + '">' +
       '<img class="sart" src="images/cards/' + (s.mode === 'nine' ? 'nine' : s.mode === 'mono' ? 'mono' : 'g' + GRADE + '-' + s.id) + '.webp" alt="" loading="lazy" onerror="this.parentNode.classList.remove(\'has-art\');this.remove()">' +
-      '<span class="sid">' + (s.mode === 'nine' ? '每天練一練' : s.mode === 'mono' ? '👾 魔王關' : '關卡 ' + s.id + '・' + mn) + '</span><span class="sname">' + esc(s.name) + '</span><span class="sdesc">' + esc(s.desc) + '</span>' +
+      '<span class="sid">' + (s.mode === 'nine' ? '每天練一練' : s.mode === 'mono' ? '👾 魔王關' : s.mode === 'word' ? '📝 應用題・糧食加倍' : '關卡 ' + s.id + '・' + mn) + '</span><span class="sname">' + esc(s.name) + '</span><span class="sdesc">' + esc(s.desc) + '</span>' +
       '<span class="srow"><span class="stars">' + starRow + '</span><span class="best">' + best + '</span></span></button></div>';
   }
   /* 地圖：樂園平面圖（js/park.js 畫）；這裡只算總星星 */
@@ -199,7 +205,7 @@
     $('total-stars').textContent = total;
     if (App.renderPark) App.renderPark();
   }
-  function modeName(m) { return { run: '跑酷', timed: '2 分鐘挑戰', spot: '小偵探', mole: '打地鼠', mono: '大富翁' }[m]; }
+  function modeName(m) { return { run: '跑酷', timed: '2 分鐘挑戰', spot: '小偵探', mole: '打地鼠', mono: '大富翁', word: '應用題' }[m]; }
   /* 點關卡卡片：開始玩（先關掉區域面板） */
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-stage]');
