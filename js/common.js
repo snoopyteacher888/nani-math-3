@@ -186,10 +186,10 @@
       [2, 3, 4, 5, 6, 7, 8, 9, 0].forEach(function (t) { var r9 = store.stages['99-' + t]; if (r9 && r9.stars) medals++; });
       starRow = '<span class="medals">🏅 × ' + medals + '</span>'; best = '破了 ' + medals + ' / 9 座島';
     }
-    return '<div class="cell">' + sayBtn((s.mode === 'nine' || s.mode === 'mono' ? '' : '關卡 ' + s.id + '，') + s.name + '，' + mn + '。' + s.desc) +
-      '<button class="stage-card has-art" type="button" data-stage="' + s.id + '">' +
-      '<img class="sart" src="images/cards/' + (s.mode === 'nine' ? 'nine' : s.mode === 'mono' ? 'mono' : 'g' + GRADE + '-' + s.id) + '.webp" alt="" loading="lazy" onerror="this.remove()">' +
-      '<span class="sid">' + (s.mode === 'nine' ? '每天練一練' : s.mode === 'mono' ? '👾 魔王關・大富翁' : '關卡 ' + s.id + '・' + mn) + '</span><span class="sname">' + esc(s.name) + '</span><span class="sdesc">' + esc(s.desc) + '</span>' +
+    return '<div class="cell' + (s.mode === 'mono' ? ' cell-wide' : '') + '">' + sayBtn((s.mode === 'nine' || s.mode === 'mono' ? '' : '關卡 ' + s.id + '，') + s.name + '，' + mn + '。' + s.desc) +
+      '<button class="stage-card has-art' + (s.mode === 'mono' ? ' mono-card' : '') + '" type="button" data-stage="' + s.id + '">' +
+      '<img class="sart" src="images/cards/' + (s.mode === 'nine' ? 'nine' : s.mode === 'mono' ? 'mono' : 'g' + GRADE + '-' + s.id) + '.webp" alt="" loading="lazy" onerror="this.parentNode.classList.remove(\'has-art\');this.remove()">' +
+      '<span class="sid">' + (s.mode === 'nine' ? '每天練一練' : s.mode === 'mono' ? '👾 魔王關' : '關卡 ' + s.id + '・' + mn) + '</span><span class="sname">' + esc(s.name) + '</span><span class="sdesc">' + esc(s.desc) + '</span>' +
       '<span class="srow"><span class="stars">' + starRow + '</span><span class="best">' + best + '</span></span></button></div>';
   }
   /* 地圖：樂園平面圖（js/park.js 畫）；這裡只算總星星 */
