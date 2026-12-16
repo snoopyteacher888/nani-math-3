@@ -35,7 +35,7 @@
   }
   function nextProblem() {
     S.k++;
-    W = { p: S.gen(), cb: afterOne, prev: 'map', phase: 'ask', op: 0, tries: 0, vals: ['', ''], cur: 0, work: [], missed: false };
+    W = { id: Date.now() + Math.random(), p: S.gen(), cb: afterOne, prev: 'map', phase: 'ask', op: 0, tries: 0, vals: ['', ''], cur: 0, work: [], missed: false };
     App.showScreen('word');
     App.scratch.clear(); $('w-fb').hidden = true;
     render();
@@ -71,6 +71,7 @@
       return '<span class="' + cls + '" data-s="' + i + '">' + tokenize(s) + '</span>';
     }).join('');
     $('w-text').className = 'w-text phase-' + W.phase;
+    var vis = $('w-vis'); if (vis.dataset.for !== String(W.id)) { vis.innerHTML = p.vis || ''; vis.hidden = !p.vis; vis.dataset.for = W.id; }
     markNums();
     $('w-work').innerHTML = W.work && W.work.length ? '<span class="w-work-h">算法</span>' + W.work.map(function (w, i) { return '<span class="w-line">' + (W.work.length > 1 ? (i + 1) + '. ' : '') + fmt(w) + '</span>'; }).join('') : '';
     $('w-prog').textContent = (S ? '第 ' + S.k + ' 題／共 ' + S.n + ' 題・' : '') + (W.phase === 'done' ? '完成了！' : '第 ' + stepNo() + ' 步／共 ' + totalSteps() + ' 步');

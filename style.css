@@ -918,3 +918,6 @@ html:not(.dev-phone) #mono .mn-sheet { justify-content: center; }
 /* 關卡卡片加寬，字不要擠成一直條 */
 .zone-stages { grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); }
 .zone-stages .stage-card .sname { font-size: 1.2em; }
+/* 應用題的圖示（js/wordvis.js） */
+.w-vis { width: min(100%, 680px); background: #FFFDF7; border: 2px dashed #D9C9A8; border-radius: 16px; padding: 8px 10px; }
+.w-vis svg.wv { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; font-family: inherit; }
