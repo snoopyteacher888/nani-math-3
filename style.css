@@ -876,3 +876,35 @@ html.dev-phone .zone-panel { width: 100%; max-height: none; min-height: 100%; bo
 .cell.cell-wide { grid-column: 1 / -1; }
 .stage-card.mono-card .sname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stage-card.mono-card .sdesc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ===== 魔王大富翁：整頁棋盤 ↔ 整頁答題（#mono.asking） ===== */
+#mono .mono-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: #2E5A34; }
+#mono:not(.asking) #mn-q { display: none; }
+#mono.asking #mn-board { display: none; }
+#mono #mn-board { flex: 1; width: auto; height: auto; max-width: none; min-height: 0; margin: clamp(4px, 1vmin, 10px); aspect-ratio: auto;
+  background: linear-gradient(#5E8F3E, #3F6F2E); }
+#mono .mn-center { background: radial-gradient(ellipse at 50% 45%, #CFE9A8, #8DC063 70%, #6EA54C); }
+#mono .mn-cell img { object-fit: contain; }
+#mono .mn-pawn { width: auto; height: 15%; }
+#mono.vs .mn-pawn { width: auto; height: 14%; }
+/* 答題模式：左邊題目和選項，右邊手寫計算區 */
+#mono #mn-q { flex: 1; min-height: 0; margin: 0; padding: clamp(8px, 1.6vmin, 20px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: clamp(8px, 1.6vmin, 20px);
+  align-items: stretch; overflow: hidden; background: linear-gradient(#FFF6DF, #F6E2B8); }
+#mono .mn-sheet { margin: 0; width: auto; min-height: 0; overflow-y: auto; justify-content: flex-start; }
+#mono .mn-sheet .qtext { font-size: clamp(18px, 2.6vmin, 28px); }
+.mn-pad { min-height: 0; display: flex; flex-direction: column; border: 4px solid var(--wood, #794427); border-radius: 22px; background: #fff; overflow: hidden;
+  background-image: linear-gradient(#E6EEF9 1px, transparent 1px), linear-gradient(90deg, #E6EEF9 1px, transparent 1px); background-size: 28px 28px; }
+.mn-pad-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; background: #FFF4D6; border-bottom: 2px solid #E3C48E; }
+.mn-pad-t { flex: 1; min-width: 8em; font-weight: 700; color: #6B4A2B; }
+.mn-pad-bar button { min-height: 40px; padding: 0 12px; border-radius: 12px; border: 3px solid #E3C48E; background: #fff; font-weight: 700; font-size: .95em; }
+.mn-pad-bar button.on { border-color: var(--math); background: #E6EEF9; }
+#mn-pad-cv { flex: 1; width: 100%; min-height: 0; touch-action: none; cursor: crosshair; display: block; }
+.mn-fb .fb-ans.good { color: var(--good); font-size: 1.3em; font-weight: 900; text-align: center; }
+/* 手機或直的螢幕：題目在上、計算區在下 */
+@media (max-aspect-ratio: 1/1) { #mono #mn-q { display: flex; flex-direction: column; overflow-y: auto; } #mono .mn-sheet { flex: none; min-height: auto; overflow: visible; } #mono .mn-pad { flex: none; height: 300px; } }
+html.dev-phone #mono #mn-q { display: flex; flex-direction: column; overflow-y: auto; }
+html.dev-phone #mono .mn-sheet { flex: none; min-height: auto; overflow: visible; }
+html.dev-phone #mono .mn-pad { flex: none; height: 300px; }
+html:not(.dev-phone) #mono #mn-q .qtext { font-size: clamp(20px, 3.4vmin, 36px); }
+html:not(.dev-phone) #mono #mn-opts .qa { font-size: clamp(20px, 3.2vmin, 32px); min-height: clamp(56px, 8vmin, 84px); }
+html:not(.dev-phone) #mono .mn-sheet { justify-content: center; }
