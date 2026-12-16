@@ -71,6 +71,12 @@
   function sayName(p) { return G.vs ? App.KEEPERS[p.who].name : ''; }
 
   /* ---------- 棋盤 ---------- */
+  function house(player, marker) {
+    var blue = player.who === 'boy';
+    var label = marker ? (G.vs ? App.KEEPERS[player.who].name : '') + '已蓋設施' : '';
+    return '<img class="' + (marker ? 'mn-own' : 'mn-build-icon') + '" src="images/park/house-' +
+      (blue ? 'blue' : 'red') + '.webp" alt="' + esc(label) + '">';
+  }
   function drawBoard() {
     var h = '';
     G.cells.forEach(function (c, i) {
@@ -79,7 +85,7 @@
         var z = zoneOf(c.unit), own = G.owned[i];
         h += '<div class="mn-cell unit' + (own != null ? ' owned o' + own : '') + '" data-i="' + i + '" style="' + st + '">' +
           (z ? '<img src="images/park/t' + z.animal.slice(1) + '.webp" alt="" onerror="this.remove()">' : '') +
-          '<span class="mn-name">' + esc(c.unit.name) + '</span>' + (own != null ? '<span class="mn-own">' + (G.vs ? (own ? '🔵' : '🔴') : '') + '🏠</span>' : '') + '</div>';
+          '<span class="mn-name">' + esc(c.unit.name) + '</span>' + (own != null ? house(G.players[own], true) : '') + '</div>';
       } else h += '<div class="mn-cell ' + c.type + '" data-i="' + i + '" style="' + st + '"><img src="images/park/board-' + c.type + '.webp" alt=""><span class="mn-name">' + LABEL[c.type] + '</span></div>';
     });
     h += '<div class="mn-center"><div class="mn-boss" id="mn-boss"><img src="images/park/' + (G.stage.id === 'boss2' ? 'boss2' : 'boss1') + '.webp" alt="魔王城堡"></div><div class="mn-hp"><i id="mn-hp"></i><span id="mn-life"></span></div>' +
@@ -244,7 +250,7 @@
     var p = cur();
     G.phase = 'buy';
     msg(tag(p) + '要花 <b>' + PRICE + '</b> 金幣，在「' + esc(c.unit.name) + '」蓋設施嗎？蓋好魔王 −2！' +
-      '<span class="mn-buy"><button class="big-btn" type="button" id="mn-yes">🏠 蓋！</button><button class="big-btn ghost" type="button" id="mn-no">先不要</button></span>');
+      '<span class="mn-buy"><button class="big-btn" type="button" id="mn-yes">' + house(p, false) + '蓋！</button><button class="big-btn ghost" type="button" id="mn-no">先不要</button></span>');
     App.speak('要花' + PRICE + '金幣蓋設施嗎？');
     $('mn-yes').onclick = function () {
       if (G.phase !== 'buy') return;
