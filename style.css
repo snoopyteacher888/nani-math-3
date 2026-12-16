@@ -872,3 +872,7 @@ html.dev-phone .zone-panel { width: 100%; max-height: none; min-height: 100%; bo
   .mn-msg .mn-tag { display:none; }
   .mn-center:has(.mn-buy) .mn-dice { display:none; }
 }
+/* 魔王關卡片：佔滿整排，字最多四行（關卡別、名稱一行、說明兩行） */
+.cell.cell-wide { grid-column: 1 / -1; }
+.stage-card.mono-card .sname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage-card.mono-card .sdesc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

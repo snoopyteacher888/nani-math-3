@@ -10,7 +10,7 @@
  *     👾 魔王格：下一題是挑戰題，答對魔王再 −2　🚩 經過起點：+50 金幣、魔王 −1
  *   答錯：看正確答案和說明，再做一題，不能擲骰子。
  *   魔王的血打到 0 就過關；星星看答對率（答對 85% 以上 3 顆、65% 以上 2 顆）。
- * 兩人競賽：🔴 女生飼養員、🔵 男生飼養員輪流（答錯或走完就換人），魔王 24 格血；
+ * 兩人競賽：🔴 貝貝、🔵 樂樂輪流（答錯或走完就換人），魔王 24 格血；
  *   停在對手蓋的設施要付門票給對手；魔王倒下時，打魔王比較多的人贏（一樣多就比金幣）。
  */
 (function () {
@@ -44,7 +44,7 @@
       start: function (box) {
         box.innerHTML = '<div class="mn-modes"><button class="big-btn go-btn" type="button" data-vs="0">👤 一個人玩</button>' +
           '<button class="big-btn go-btn vs" type="button" data-vs="1">👥 兩人競賽</button></div>' +
-          '<p class="mn-vs-tip">兩人競賽：🔴 女生飼養員和 🔵 男生飼養員輪流答題，誰打魔王打得多就贏！</p>';
+          '<p class="mn-vs-tip">兩人競賽：🔴 貝貝和 🔵 樂樂輪流答題，誰打魔王打得多就贏！</p>';
         box.querySelectorAll('[data-vs]').forEach(function (b) {
           b.onclick = function () { var vs = b.dataset.vs === '1'; App.showScreen('mono'); App.countdown(function () { start(s, vs); }); };
         });
@@ -53,7 +53,7 @@
   }
   App.modes.mono = { open: open };
 
-  /* 玩家：一個人玩用自己選的飼養員；兩人競賽固定 🔴 女生（1 號）、🔵 男生（2 號） */
+  /* 玩家：一個人玩用自己選的飼養員；兩人競賽固定 🔴 貝貝（女生，1 號）、🔵 樂樂（男生，2 號） */
   function newPlayer(who, k) { return { who: who, k: k, pos: 0, coins: 0, laps: 0, dmg: 0, right: 0, wrong: 0, challenge: false }; }
   function start(s, vs) {
     var members = s.members, makers = {};

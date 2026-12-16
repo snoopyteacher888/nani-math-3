@@ -12,7 +12,7 @@
  */
 (function (root) {
   'use strict';
-  var GROUPS = { 3: [[1, 2, 3, 4], [5, 6, 7, 8, 9]], 5: [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10]], 6: [[1, 2, 3, 4], [5, 6, 7, 8]] };
+  var GROUPS = { 3: [[1, 2, 3, 4], [5, 6, 7, 8, 9]], 4: [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10]], 5: [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10]], 6: [[1, 2, 3, 4], [5, 6, 7, 8]] };
   var CN = ['', '一', '二', '三', '四'];
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   function shuffle(arr) { var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -43,6 +43,16 @@
       var o = opts3(a + u, wr.map(function (v) { return v + u; }));
       return { text: q.text, say: q.say, visual: q.visual, wide: q.wide, answer: a + u, options: o, hint: q.hint, explain: q.explain };
     };
+    /* 好幾格的填空（例如帶分數的整數、分子、分母）：答案寫成一串，錯的選項是把其中一個數字 ±1 */
+    if (probe.kind === 'fill' && probe.answer != null && /\d/.test(String(probe.answer))) return function () {
+      var q = s.gen(), a = String(q.answer), nums = a.match(/\d+/g), wr = [];
+      for (var t = 0; t < 12 && wr.length < 4; t++) {
+        var k = Math.floor(Math.random() * nums.length), d = Math.random() < .5 ? 1 : -1, n = 0;
+        var w = a.replace(/\d+/g, function (m) { return n++ === k ? String(Math.max(1, +m + d)) : m; });
+        if (w !== a && wr.indexOf(w) < 0) wr.push(w);
+      }
+      return { text: q.text, say: q.say, visual: q.visual, wide: q.wide, answer: a, options: opts3(a, wr), hint: q.hint, explain: q.explain };
+    };
     return null;
   }
 
@@ -69,7 +79,7 @@
   }
 
   var MQ = root.MathQ = root.MathQ || {};
-  [['3', MQ.UNITS], ['5', MQ.G5], ['6', MQ.G6]].forEach(function (g) {
+  [['3', MQ.UNITS], ['4', MQ.G4], ['5', MQ.G5], ['6', MQ.G6]].forEach(function (g) {
     var list = g[1]; if (!list || list.some(function (u) { return u.boss; })) return;
     bossUnits(list, g[0]).forEach(function (b) { list.push(b); });
   });

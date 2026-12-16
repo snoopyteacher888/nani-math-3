@@ -48,8 +48,12 @@
     return out[0] === from ? out : [from, to];
   }
   function nearest(x, y) { var best = 'gate', bd = Infinity; for (var k in ROADS) { var d = Math.hypot(ROADS[k][0] - x, ROADS[k][1] - y); if (d < bd) { bd = d; best = k; } } return best; }
-  /* 魔王大富翁：大門兩邊的森林裡各一座大城堡（比一般區域大），不佔原本的草地 [中心x, 底部y, 寬]；飼養員停在門口廣場 */
-  var BOSS = [[265, 975, 380], [1335, 975, 380]], BOSS_STOPS = [['pl', 470, 950], ['pr', 1130, 950]];
+  /* 魔王大富翁：在樂園最深處（地圖最上面）[中心x, 底部y, 寬]。
+     一號在瀑布左邊的森林；二號在右上角（第 13 塊草地的位置，只有沒有魔王關的四年級會用到那塊草地）。
+     遠的地方畫小一點；飼養員走到城堡前面的步道停下來。 */
+  var BOSS = [[730, 208, 280], [1265, 215, 300]], BOSS_STOPS = [['nw', 735, 220], ['t2', 1110, 185]];
+  /* 四年級一般區域有 13 個，右上角那塊草地有人用了：二號改放左上角的森林 */
+  if (ZONES.filter(function (z) { return !z.boss; }).length > 12) { BOSS[1] = [125, 240, 250]; BOSS_STOPS[1] = ['l10', 265, 250]; }
   function bossNo(z) { return +z.id.replace('boss', '') || 1; }
   function stopOf(zid) { var z = byId[zid]; if (z && z.boss) return BOSS_STOPS[(bossNo(z) - 1) % 2]; var i = ZONES.indexOf(z); return STOPS[(i < 0 ? 0 : i) % STOPS.length]; }
   var W = { x: 800, y: 905, node: 'gate', left: false, anim: null };
@@ -218,6 +222,8 @@
   });
   window.addEventListener('resize', function () { fit(); });
   $('zone-back').onclick = closeZone;
+  /* 點白色面板外面（地圖那一圈）也能回樂園 */
+  $('ov-zone').addEventListener('click', function (e) { if (e.target === this) closeZone(); });
   $('zone-feed').onclick = feed;
   $('btn-set').onclick = function () { App.show('ov-set'); };
   $('set-close').onclick = function () { App.hide('ov-set'); };
