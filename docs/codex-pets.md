@@ -1,6 +1,6 @@
-# 給畫圖 AI（Gemini）的指令：數學樂園的家養寵物 20 隻
+# 給 Codex 的指令：數學樂園的家養寵物 20 隻
 
-> 老師：把「指令開始」到「指令結束」整段貼給 Gemini。畫好的圖照檔名存成 PNG，上傳到 GitHub 的 `art/pets/` 資料夾，再請 Claude 轉成網站用的圖（`images/pets/pXX.webp`）。圖還沒好之前，網站先用 emoji 代替。
+> 老師：跟 Codex 說「請照 `docs/codex-pets.md` 畫圖」，或把「指令開始」到「指令結束」整段貼給它。圖還沒好之前，網站先用 emoji 代替。
 
 ===== 指令開始 =====
 
@@ -44,5 +44,11 @@
 - `p20.png` 邊境牧羊犬（黑白毛色）
 
 請一張一張畫，每張一隻，照上面的檔名命名。
+
+## 存檔（Codex 請照做）
+- 原圖存到這個 repo 的 `art/pets/pXX.png`。
+- 再轉成網站用的圖：`images/pets/pXX.webp`，512×512、透明背景、品質 85（例如 `cwebp -q 85 -resize 512 512 art/pets/p01.png -o images/pets/p01.webp`）。網站有這張圖就會自動換掉 emoji，不用改程式。
+- 只新增 `art/pets/` 和 `images/pets/` 裡的檔案，不要改其他檔案。
+- 畫完 commit 並 push 到 main。之後執行 `bash tools/sync.sh`，把圖片同步到四、五、六年級的網站（hanlin-math-4、hanlin-math-5、hanlin-math-6），各自 commit 並 push。
 
 ===== 指令結束 =====
