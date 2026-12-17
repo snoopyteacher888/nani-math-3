@@ -326,10 +326,21 @@
   <!-- ===== ⚙️ 設定 ===== -->
   <!-- 動物圖鑑（老師要求）：樂園的動物、家養的寵物目前的樣子；還沒得到的只畫一個空的框 -->
   <div class="overlay" id="ov-book" hidden>
-    <div class="dialog book-dlg">
-      <h2>📖 動物圖鑑 <button class="say" type="button" data-say="動物圖鑑。上面是樂園裡的動物，下面是家養的寵物。空的框是還沒有遇到的。" aria-label="念出來">🔊</button></h2>
-      <div id="book-body"></div>
-      <button class="btn primary" type="button" id="book-close">回樂園</button>
+    <div class="book-dlg" role="dialog" aria-label="動物與寵物圖鑑">
+      <div class="binding">
+        <div id="book-body" aria-live="polite"></div>
+        <nav class="bk-tabs" aria-label="圖鑑分類">
+          <button type="button" id="bk-animals">動物</button>
+          <button type="button" id="bk-pets">寵物</button>
+        </nav>
+      </div>
+      <div class="bk-controls">
+        <button id="bk-prev" type="button" aria-label="上一頁">❮</button>
+        <button class="say" type="button" id="bk-say" data-say="圖鑑" aria-label="念出來">🔊</button>
+        <span id="bk-hint"></span>
+        <button type="button" id="book-close">回樂園</button>
+        <button id="bk-next" type="button" aria-label="下一頁">❯</button>
+      </div>
     </div>
   </div>
 

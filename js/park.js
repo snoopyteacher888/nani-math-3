@@ -293,23 +293,56 @@
       nA++;
       var y = f[0], full = P.fullness(park, y.id, t), mood = P.mood(full), food = P.zone(park, y.id).food;
       return cell('<img src="' + img(y, mood) + '" alt="" onerror="this.remove()">', esc(P.ANIMAL_NAMES[z.animal] || ''),
-        esc(title(y)) + '<br>' + (mood === 'happy' ? '吃飽了 ♥' : '肚子餓了') + '　飽足 ' + full + '/' + P.FULL + (food ? '<br>糧食 ' + food + ' 份' : ''), mood);
+        esc(title(y)) + '<br>' + (mood === 'happy' ? '吃飽了 ♥' : '肚子餓了') + '<br>飽足 ' + full + '/' + P.FULL + (food ? '<br>糧食 ' + food + ' 份' : ''), mood);
     });
     var own = P.pets(park), nP = 0;
     var pets = P.PETS.map(function (p) {
       if (!own[p.id]) return cell('', '？', '', 'empty');
       nP++;
       var d = new Date(own[p.id]);
-      return cell(App.petImg(p), esc(p.name), (p.tier === 3 ? '⭐⭐⭐ 超稀有' : p.tier === 2 ? '⭐⭐ 稀有' : '⭐ 常見') + '<br>' + (d.getMonth() + 1) + '/' + d.getDate() + ' 來到樂園', 'tier' + p.tier);
+      return cell(App.petImg(p), esc(p.name), (p.tier === 3 ? '⭐⭐⭐ 超稀有' : p.tier === 2 ? '⭐⭐ 稀有' : '⭐ 常見') + '<br>' + (d.getMonth() + 1) + '/' + d.getDate() + ' 入園', 'tier' + p.tier);
     });
-    $('book-body').innerHTML =
-      '<h3>🎡 樂園的動物 <small>' + nA + ' / ' + animals.length + '</small></h3><p class="sub">玩關卡拿到糧食，就會發現住在那一區的動物。</p><div class="bk-grid">' + animals.join('') + '</div>' +
-      '<h3>🏠 家養的寵物 <small>' + nP + ' / ' + P.PETS.length + '</small></h3><p class="sub">玩完一關有機會遇到，星星越多越容易遇到！遇到的寵物會在樂園裡散步。</p><div class="bk-grid">' + pets.join('') + '</div>';
-    App.show('ov-book'); document.querySelector('.book-dlg').scrollTop = 0;
+    var chapters = [
+      { name: '樂園動物', items: animals, count: nA, hint: '闖關取得糧食，就能發現該區的動物。' },
+      { name: '家養寵物', items: pets, count: nP, hint: '闖關獲得的星星越多，越容易遇見寵物。' }
+    ];
+    var chapter = 0, start = 0;
+    var tabs = [$('bk-animals'), $('bk-pets')];
+    function render() {
+      var part = chapters[chapter], total = part.items.length;
+      var count = part.count + ' / ' + total;
+      function page(offset) {
+        var list = part.items.slice(offset, offset + 4);
+        if (!list.length) return '<section class="leaf summary"><img src="images/park/guide-red.webp" alt=""><b>' +
+          part.name + '　' + count + '</b><button type="button" id="bk-switch">翻到' + chapters[1-chapter].name + '</button></section>';
+        return '<section class="leaf"><header>' + (offset === start ? part.name : '已收集 ' + count) +
+          '</header><div class="bk-grid">' + list.join('') + '</div><footer>— ' +
+          (offset / 4 + 1) + ' / ' + Math.ceil(total / 4) + ' —</footer></section>';
+      }
+      $('book-body').innerHTML = page(start) + page(start + 4);
+      if ($('bk-switch')) $('bk-switch').onclick = function () { tabs[1-chapter].click(); tabs[chapter].focus(); };
+      tabs.forEach(function (tab, i) { tab.setAttribute('aria-pressed', String(i === chapter)); });
+      $('bk-prev').disabled = !start;
+      $('bk-next').disabled = start + 8 >= total;
+      $('bk-hint').textContent = part.hint;
+      $('bk-say').dataset.say = part.name + '，共' + total + '種，已收集' + part.count + '種。' +
+        part.hint + '問號代表還沒有遇到。右邊的頁籤可以切換動物和寵物。';
+    }
+    tabs.forEach(function (tab, i) { tab.onclick = function () { chapter = i; start = 0; render(); }; });
+    $('bk-prev').onclick = function () { start -= 8; render(); };
+    $('bk-next').onclick = function () { start += 8; render(); };
+    $('ov-book').onkeydown = function (e) {
+      if (e.key === 'ArrowRight') $('bk-next').click();
+      if (e.key === 'ArrowLeft') $('bk-prev').click();
+      if (e.key === 'Escape') $('book-close').click();
+    };
+    render();
+    App.show('ov-book');
+    tabs[0].focus({ preventScroll: true });
   }
   $('btn-book').onclick = function () { App.SFX.pick(); openBook(); };
-  $('book-close').onclick = function () { App.hide('ov-book'); };
-  $('ov-book').addEventListener('click', function (e) { if (e.target === this) App.hide('ov-book'); });
+  $('book-close').onclick = function () { App.hide('ov-book'); $('btn-book').focus(); };
+  $('ov-book').addEventListener('click', function (e) { if (e.target === this) $('book-close').click(); });
 
   App.renderPark = renderPark;
   App.openBook = openBook;
