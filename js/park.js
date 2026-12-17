@@ -306,37 +306,94 @@
       { name: '樂園動物', items: animals, count: nA, hint: '闖關取得糧食，就能發現該區的動物。' },
       { name: '家養寵物', items: pets, count: nP, hint: '闖關獲得的星星越多，越容易遇見寵物。' }
     ];
-    var chapter = 0, start = 0;
     var tabs = [$('bk-animals'), $('bk-pets')];
-    function render() {
-      var part = chapters[chapter], total = part.items.length;
-      var count = part.count + ' / ' + total;
-      function page(offset) {
-        var list = part.items.slice(offset, offset + 4);
-        if (!list.length) return '<section class="leaf summary"><img src="images/park/guide-red.webp" alt=""><b>' +
-          part.name + '　' + count + '</b><button type="button" id="bk-switch">翻到' + chapters[1-chapter].name + '</button></section>';
-        return '<section class="leaf"><header>' + (offset === start ? part.name : '已收集 ' + count) +
-          '</header><div class="bk-grid">' + list.join('') + '</div><footer>— ' +
-          (offset / 4 + 1) + ' / ' + Math.ceil(total / 4) + ' —</footer></section>';
-      }
-      $('book-body').innerHTML = page(start) + page(start + 4);
-      if ($('bk-switch')) $('bk-switch').onclick = function () { tabs[1-chapter].click(); tabs[chapter].focus(); };
-      tabs.forEach(function (tab, i) { tab.setAttribute('aria-pressed', String(i === chapter)); });
-      $('bk-prev').disabled = !start;
-      $('bk-next').disabled = start + 8 >= total;
-      $('bk-hint').textContent = part.hint;
-      $('bk-say').dataset.say = part.name + '，共' + total + '種，已收集' + part.count + '種。' +
-        part.hint + '問號代表還沒有遇到。右邊的頁籤可以切換動物和寵物。';
+    var book = $('book-body'), spreads = [], current = 0, target = 0, turning = false;
+    // Keep all spreads in one grid cell so neither the spine nor the controls move.
+    function page(part, offset, right) {
+      var list = part.items.slice(offset, offset + 4);
+      var count = part.count + ' / ' + part.items.length;
+      if (!list.length) return '<section class="leaf summary"><img src="images/park/guide-red.webp" alt=""><b>' +
+        part.name + '　' + count + '</b><button type="button">翻到' + chapters[part === chapters[0] ? 1 : 0].name + '</button></section>';
+      return '<section class="leaf"><header>' + (right ? '已收集 ' + count : part.name) +
+        '</header><div class="bk-grid">' + list.join('') + '</div><footer>— ' +
+        (offset / 4 + 1) + ' / ' + Math.ceil(part.items.length / 4) + ' —</footer></section>';
     }
-    tabs.forEach(function (tab, i) { tab.onclick = function () { chapter = i; start = 0; render(); }; });
-    $('bk-prev').onclick = function () { start -= 8; render(); };
-    $('bk-next').onclick = function () { start += 8; render(); };
+    chapters.forEach(function (part, i) {
+      part.first = spreads.length;
+      for (var offset = 0; offset < part.items.length; offset += 8) {
+        var pair = document.createElement('div');
+        pair.className = 'bk-pair';
+        pair.innerHTML = page(part, offset, false) + page(part, offset + 4, true);
+        var link = pair.querySelector('.summary button');
+        if (link) link.onclick = function () { tabs[1-i].click(); tabs[1-i].focus(); };
+        spreads.push({ pair: pair, chapter: i });
+      }
+    });
+    function show(index) {
+      spreads.forEach(function (s, i) {
+        s.pair.classList.toggle('bk-current', i === index);
+        s.pair.inert = i !== index;
+      });
+    }
+    show(0);
+    book.replaceChildren(...spreads.map(function (s) { return s.pair; }));
+    function turn() {
+      if (turning || target === current || !book.contains(spreads[current].pair)) return;
+      var next = target, forward = next > current;
+      if (reducedMotion.matches || !book.animate) { current = next; show(current); return; }
+      turning = true;
+      var old = spreads[current].pair, incoming = spreads[next].pair;
+      var front = old.children[forward ? 1 : 0], back = incoming.children[forward ? 0 : 1];
+      var under = incoming.children[forward ? 1 : 0];
+      old.inert = true;
+      under.classList.add('bk-under');
+      var options = { duration: 1080, easing: 'cubic-bezier(.38,.06,.29,1)', fill: 'both' };
+      // Opposite faces share a spine. Keep the stationary old page until landing.
+      function face(el, a, b) {
+        el.classList.add('bk-face');
+        return el.animate([a,b].map(function (angle) {
+          return { transform: 'rotateY(' + angle + 'deg)' };
+        }), options);
+      }
+      var angle = forward ? -180 : 180;
+      var motion = [face(front, 0, angle), face(back, -angle, 0)];
+      var shade = document.createElement('div');
+      shade.className = 'bk-shade';
+      under.appendChild(shade);
+      motion.push(shade.animate([{opacity:1},{opacity:.32,offset:.45},{opacity:0}], options));
+      Promise.allSettled(motion.map(function (a) { return a.finished; })).then(function () {
+        current = next;
+        show(current);
+        shade.remove();
+        under.classList.remove('bk-under');
+        front.classList.remove('bk-face');
+        back.classList.remove('bk-face');
+        motion.forEach(function (a) { a.cancel(); });
+        turning = false;
+        if (!$('ov-book').hidden) turn();
+      });
+    }
+    function go(index) {
+      if (!spreads[index]) return;
+      target = index;
+      var chapter = spreads[index].chapter, part = chapters[chapter];
+      tabs.forEach(function (tab, i) { tab.setAttribute('aria-pressed', String(i === chapter)); });
+      $('bk-prev').disabled = index === part.first;
+      $('bk-next').disabled = !spreads[index+1] || spreads[index+1].chapter !== chapter;
+      $('bk-hint').textContent = part.hint;
+      $('bk-say').dataset.say = part.name + '，共' + part.items.length + '種，已收集' + part.count + '種。' +
+        part.hint + '問號代表還沒有遇到。右邊的頁籤可以切換動物和寵物。';
+      turn();
+    }
+    tabs.forEach(function (tab, i) { tab.onclick = function () { go(chapters[i].first); }; });
+    $('bk-prev').onclick = function () { go(target - 1); };
+    $('bk-next').onclick = function () { go(target + 1); };
     $('ov-book').onkeydown = function (e) {
       if (e.key === 'ArrowRight') $('bk-next').click();
       if (e.key === 'ArrowLeft') $('bk-prev').click();
       if (e.key === 'Escape') $('book-close').click();
     };
-    render();
+    go(0);
     App.show('ov-book');
     tabs[0].focus({ preventScroll: true });
   }
