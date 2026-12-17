@@ -944,7 +944,8 @@ html:not(.dev-phone) #mono .mn-sheet { justify-content: center; }
 .pet-walk.tier3 .pet-stride,
 .pet-walk.tier3 .pet-art { filter: drop-shadow(0 0 4px #ffd34d); }
 @media (prefers-reduced-motion: reduce) { .pet-walk { transition: none !important; } .pet-walk .pw-flip { animation: none !important; } }
-.book-fab { position: absolute; right: 14px; bottom: 14px; z-index: 6; display: flex; align-items: center; gap: 6px; min-height: 56px; padding: 0 18px; border-radius: 999px; border: 3px solid var(--brand); background: var(--surface); font-size: 1.15em; font-weight: 700; box-shadow: 0 5px 0 rgba(0,0,0,.18); cursor: pointer; }
+.book-fab { position: absolute; right: 12px; bottom: 10px; z-index: 6; width: clamp(82px, 10vw, 110px); padding: 0; border: 0; background: transparent; cursor: pointer; filter: drop-shadow(0 3px 3px rgba(42,20,0,.48)); }
+.book-fab img { display: block; width: 100%; height: auto; }
 .book-fab:hover { transform: translateY(-2px); }
 .map { position: relative; }
 .book-dlg { width: min(100%, 980px); }
