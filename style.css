@@ -934,10 +934,14 @@ html:not(.dev-phone) #mono .mn-sheet { justify-content: center; }
 .pet-walk .pw-flip { width: 100%; height: 100%; }
 .pet-walk .pet-art { width: 100%; height: 100%; font-size: clamp(10px, 1.4vw, 22px); }
 .pet-walk.left .pw-flip { transform: scaleX(-1); }
-.pet-walk.moving .pw-flip { animation: pw-hop .45s ease-in-out infinite; }
-.pet-walk.left.moving .pw-flip { animation-name: pw-hop-l; }
-@keyframes pw-hop { 50% { transform: translateY(-8%); } }
-@keyframes pw-hop-l { 0%, 100% { transform: scaleX(-1); } 50% { transform: scaleX(-1) translateY(-8%); } }
+.pet-walk .pw-flip { position: relative; overflow: hidden; }
+.pet-stride { display: none; position: absolute; inset: 0 auto auto 0; height: 100%; width: 1200%; max-width: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .pet-walk.moving .pet-stride.ready { display: block; animation: pet-step var(--step) steps(12) var(--cycles); }
+  .pet-walk.moving .pw-flip:has(.pet-stride.ready) .pet-art { visibility: hidden; }
+}
+@keyframes pet-step { to { transform: translateX(-100%); } }
+.pet-walk.tier3 .pet-stride,
 .pet-walk.tier3 .pet-art { filter: drop-shadow(0 0 4px #ffd34d); }
 @media (prefers-reduced-motion: reduce) { .pet-walk { transition: none !important; } .pet-walk .pw-flip { animation: none !important; } }
 .book-fab { position: absolute; right: 14px; bottom: 14px; z-index: 6; display: flex; align-items: center; gap: 6px; min-height: 56px; padding: 0 18px; border-radius: 999px; border: 3px solid var(--brand); background: var(--surface); font-size: 1.15em; font-weight: 700; box-shadow: 0 5px 0 rgba(0,0,0,.18); cursor: pointer; }

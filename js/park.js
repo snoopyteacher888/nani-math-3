@@ -233,10 +233,12 @@
      每隻寵物記住現在走到哪個路口（PW），每隔幾秒走到相鄰的路口；重畫地圖時位置不變 */
   var PW = {}, NODES = Object.keys(ROADS);
   function ownedPets() { var own = P.pets(App.store.park); return P.PETS.filter(function (p) { return own[p.id]; }); }
+  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   function petsHTML() {
     return ownedPets().map(function (p) {
       if (!PW[p.id]) { var n = NODES[Math.floor(Math.random() * NODES.length)]; PW[p.id] = { node: n, x: ROADS[n][0], y: ROADS[n][1], left: Math.random() < .5, next: Date.now() + Math.random() * 3000 }; }
-      return '<div class="pet-walk tier' + p.tier + '" data-pet="' + p.id + '" title="' + esc(p.name) + '"><div class="pw-flip">' + App.petImg(p) + '</div></div>';
+      return '<div class="pet-walk tier' + p.tier + '" data-pet="' + p.id + '" title="' + esc(p.name) + '"><div class="pw-flip">' + App.petImg(p) +
+        '<img class="pet-stride" alt="" src="images/pets/' + p.id + '-walk.webp" onload="this.classList.add(&quot;ready&quot;)" onerror="this.remove()"></div></div>';
     }).join('');
   }
   function placePets() {
@@ -244,10 +246,20 @@
       var el = document.querySelector('.pet-walk[data-pet="' + id + '"]'), w = PW[id]; if (!el) return;
       el.style.left = (w.x / MW * 100) + '%'; el.style.top = (w.y / MH * 100) + '%';
       el.style.transitionDuration = (w.dur || 0) + 'ms';
-      el.classList.toggle('left', w.left); el.classList.toggle('moving', !!w.dur && Date.now() < w.until);
+      el.classList.toggle('left', w.left);
+      if (el.dataset.placed && w.dur && w.until > Date.now() && el.dataset.trip !== String(w.until)) {
+        el.dataset.trip = w.until;
+        el.style.setProperty('--step', w.step + 'ms');
+        el.style.setProperty('--cycles', w.cycles);
+        el.classList.add('moving');
+        clearTimeout(w.stop);
+        w.stop = setTimeout(function () { el.classList.remove('moving'); }, w.until - Date.now());
+      }
+      el.dataset.placed = "1";
     });
   }
   function petsTick() {
+    if (reducedMotion.matches) return;
     var t = Date.now(), changed = false;
     Object.keys(PW).forEach(function (id) {
       var w = PW[id];
@@ -256,7 +268,12 @@
       var nb = ADJ[w.node] || [], go = nb[Math.floor(Math.random() * nb.length)];
       if (!go) return;
       var to = ROADS[go[0]], d = Math.hypot(to[0] - w.x, to[1] - w.y);
-      w.dur = Math.max(1200, d * 22); w.left = to[0] < w.x; w.x = to[0]; w.y = to[1]; w.node = go[0];
+      // One complete gait cycle covers the stride drawn in tools/pet-walk.cjs.
+      var stride = [3,5,7,8,10,14,16,19,23].includes(+id.slice(1)) ? 40 : 64;
+      w.cycles = Math.max(1, Math.round(d / (MW * .036 * stride / 160)));
+      w.step = id === 'p08' ? 900 : id === 'p19' ? 560 : stride === 40 ? 400 : 540;
+      w.dur = w.cycles * w.step;
+      w.left = to[0] < w.x; w.x = to[0]; w.y = to[1]; w.node = go[0];
       w.until = t + w.dur; w.next = w.until + 800 + Math.random() * 4000;  /* 走到了停一下，閒閒地看看四周 */
       changed = true;
     });
