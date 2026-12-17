@@ -623,7 +623,7 @@ html.zhuyin .w-text { line-height: 2.4; }
 .zone:focus-visible { outline: 4px solid #fff; outline-offset: 2px; border-radius: 16px; }
 .ztile { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(.2cqw .4cqw .3cqw rgba(30, 50, 20, .35)); }
 /* 沒有設施圖時：用色塊 */
-.zone:not(.tiled) { background: var(--zc); border-radius: 16px; border: 2px solid rgba(43, 42, 40, .3); }
+.zone:not(.tiled):not(.zone-boss) { background: var(--zc); border-radius: 16px; border: 2px solid rgba(43, 42, 40, .3); }
 .zani { position: absolute; left: 2%; bottom: 24%; height: 44%; width: auto; aspect-ratio: 1; object-fit: contain; z-index: 1; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); }
 .zlabel { position: absolute; left: 50%; top: 76%; transform: translateX(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 1px;
   padding: 2px 8px 3px; border-radius: 10px; background: rgba(255, 251, 240, .95); border: 2px solid #B98A4F; box-shadow: 0 2px 0 rgba(90, 60, 20, .35); width: max-content; max-width: 160%; text-align: center; }
@@ -801,9 +801,8 @@ html.dev-phone .zone-panel { width: 100%; max-height: none; min-height: 100%; bo
   html:not(.dev-phone) .mono-q { flex: 1; min-width: 0; overflow-y: auto; justify-content: center; border-left: 2px solid var(--line); margin-left: 12px; }
 }
 /* 地圖上的魔王區、面板 */
-.zone-boss .zlabel { top: 70%; }
-.zone-boss .zname { font-size: 1.15em; color: #fff; background: #6A4FA8; border-color: #4B3480; }
-.zb.boss { color: #fff; font-weight: 700; background: #D9483B; }
+.zone-boss .zlabel { top:82%; flex-direction:row; gap:6px; padding:4px 9px; color:#fff9e3; border-color:#ffda83; background:linear-gradient(#784836,#49261c); box-shadow:0 2px 3px #29120080; white-space:nowrap; max-width:none; }
+.zone-boss .zstar { color:#ffdf88; }
 .zone-boss:hover { transform: translateY(-4px) scale(1.02); }
 
 /* ===== 飼養員選角 ===== */

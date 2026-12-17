@@ -7,8 +7,8 @@
   /* 底圖 images/park/bg.webp 是 1600×1000 的橫式立體鳥瞰圖（畫圖說明：docs/codex-park-map.md）。
      LAWNS：底圖上 13 塊草地 [中心x, 中心y, 寬, 高]，從入口附近往裡面排；第 i 區的設施圖 tXX 蓋在第 i 塊草地上。 */
   var MW = 1600, MH = 1000;
-  var LAWNS = [[290, 655, 290, 120], [1300, 690, 360, 150], [225, 395, 330, 170], [1245, 520, 280, 100], [495, 515, 170, 75], [1480, 455, 160, 75],
-    [530, 395, 150, 75], [1290, 368, 150, 70], [790, 268, 120, 55], [535, 240, 150, 75], [1400, 268, 180, 80], [305, 155, 260, 120], [1255, 150, 360, 120]];
+  var LAWNS = [[290, 655, 290, 120], [1300, 690, 360, 150], [225, 395, 330, 170], [1245, 520, 280, 100], [481, 526, 170, 75], [1480, 455, 160, 75],
+    [530, 391, 150, 75], [1270, 378, 150, 70], [790, 268, 120, 55], [466, 264, 150, 75], [1420, 251, 180, 80], [283, 191, 224, 105], [1215, 192, 224, 105]];
   var COLORS = ['#FFD9A8', '#CDE8B0', '#BFE0F2', '#F6C9D4', '#E2D4F4', '#FFF0A6', '#C9EDE3', '#F9D1B8', '#D6E4C2', '#CFD8F7', '#F4DDB0', '#E9C9E6'];
   /* 還沒有圖的時候：灰色剪影（圓頭圓身的小動物） */
   var ZONES = P.zones(App.UNITS), byId = {};
@@ -30,7 +30,7 @@
      點一個區域：飼養員從現在的位置（一開始在門口，玩完遊戲就在剛剛那一區）沿著步道走過去，走到了才打開那一區。 */
   var ROADS = { pl: [610, 965], pr: [990, 965], gate: [800, 955], arch: [800, 800], gl: [640, 785], gr: [960, 785], l1: [480, 760], l2: [405, 700], l3: [440, 625], lj: [560, 575], l4: [600, 505], x: [800, 560], fs: [800, 490], fw: [635, 425], fn: [800, 315], fe: [965, 425], l5: [450, 470], l6: [430, 400], l7: [470, 320], l8: [560, 290], nw: [650, 225], l9: [560, 180], l10: [430, 205], r1: [1060, 760], r2: [1100, 690], r3: [1100, 610], r4: [1110, 520], r5: [1150, 455], b2: [1047, 372], r6: [1120, 355], r7: [1210, 320], r8: [1300, 275], r9: [1450, 350], r10: [1350, 410], ub: [900, 212], t1: [1000, 205], t2: [1045, 165], c: [805, 690], fnw: [690, 345], fne: [910, 345] };
   var PATHS = 'gate-pl gate-pr gate-arch arch-gl arch-gr gl-l1 l1-l2 l2-l3 l3-lj lj-l4 l4-fw x-fs fs-fw fs-fe lj-l5 l5-l6 l6-l7 l7-l8 l8-nw nw-fn nw-l9 l9-l10 l10-l7 gr-r1 r1-r2 r2-r3 r3-r4 r4-r5 r5-r6 fe-b2 b2-r6 r6-r7 r7-r8 r8-r9 r10-r5 fn-ub ub-t1 t1-t2 arch-c c-x fw-fnw fnw-fn fe-fne fne-fn r9-r10'.split(' ').map(function (e) { return e.split('-'); });
-  var STOPS = [['l2', 385, 668], ['r2', 1165, 680], ['l6', 385, 425], ['r4', 1165, 530], ['lj', 520, 565], ['r9', 1420, 410], ['l7', 505, 385], ['r7', 1245, 345], ['fn', 875, 305], ['l8', 600, 262], ['r8', 1330, 290], ['l10', 405, 190], ['t2', 1100, 170]];
+  var STOPS = [['l2', 385, 668], ['r2', 1165, 680], ['l6', 385, 425], ['r4', 1165, 530], ['lj', 520, 565], ['r9', 1420, 410], ['l7', 505, 385], ['r7', 1245, 345], ['fn', 875, 305], ['l7', 505, 304], ['r8', 1330, 290], ['l10', 407, 209], ['t2', 1090, 185]];
   var ADJ = {};
   PATHS.forEach(function (e) {
     var a = ROADS[e[0]], b = ROADS[e[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -48,12 +48,9 @@
     return out[0] === from ? out : [from, to];
   }
   function nearest(x, y) { var best = 'gate', bd = Infinity; for (var k in ROADS) { var d = Math.hypot(ROADS[k][0] - x, ROADS[k][1] - y); if (d < bd) { bd = d; best = k; } } return best; }
-  /* 魔王大富翁：在樂園最深處（地圖最上面）[中心x, 底部y, 寬]。
-     一號在瀑布左邊的森林；二號在右上角（第 13 塊草地的位置，只有沒有魔王關的四年級會用到那塊草地）。
-     遠的地方畫小一點；飼養員走到城堡前面的步道停下來。 */
-  var BOSS = [[730, 208, 280], [1265, 215, 300]], BOSS_STOPS = [['nw', 735, 220], ['t2', 1110, 185]];
-  /* 四年級一般區域有 13 個，右上角那塊草地有人用了：二號改放左上角的森林 */
-  if (ZONES.filter(function (z) { return !z.boss; }).length > 12) { BOSS[1] = [125, 240, 250]; BOSS_STOPS[1] = ['l10', 265, 250]; }
+  /* 兩座城堡位於最深處的瀑布兩側，複習設施留在下方草坪。 */
+  var BOSS = [[605, 174, 212], [1005, 174, 212]];
+  var BOSS_STOPS = [['nw', 663, 228], ['t1', 968, 228]];
   function bossNo(z) { return +z.id.replace('boss', '') || 1; }
   function stopOf(zid) { var z = byId[zid]; if (z && z.boss) return BOSS_STOPS[(bossNo(z) - 1) % 2]; var i = ZONES.indexOf(z); return STOPS[(i < 0 ? 0 : i) % STOPS.length]; }
   var W = { x: 800, y: 905, node: 'gate', left: false, anim: null };
@@ -62,7 +59,7 @@
   /* 設施圖的位置：設施底下的草地平台中心（圖高 78% 的地方）對準草地中心；越下面（越近）畫在越前面 */
   function bossBox(z) { var b = BOSS[(bossNo(z) - 1) % 2], w = b[2], h = w * .75; return [b[0] - w / 2, b[1] - h, w, h]; }
   function boxOf(z, i) { return z.boss ? bossBox(z) : tileBox(LAWNS[i % LAWNS.length]); }
-  function tileBox(l) { var w = Math.max(190, Math.min(290, l[2] * .85)), h = w * .75; return [l[0] - w / 2, l[1] - h * .74, w, h]; }
+  function tileBox(l) { var w = Math.max(158, Math.min(252, l[2] * .78)), h = w * .75; return [l[0] - w / 2, l[1] - h * .74, w, h]; }
 
   function renderPark() {
     var box = $('park'); if (!box) return;
@@ -73,7 +70,7 @@
       if (z.boss) {
         html += '<a class="zone zone-boss" role="button" tabindex="0" data-zone="' + esc(z.id) + '" style="left:' + (bx[0] / MW * 100) + '%;top:' + (bx[1] / MH * 100) + '%;width:' + (bx[2] / MW * 100) + '%;height:' + (bx[3] / MH * 100) + '%">' +
           '<img class="ztile" src="' + bossImg(z) + '" alt="" onerror="' + bossErr(z) + '">' +
-          '<span class="zlabel"><span class="zname">👾 ' + esc(z.name) + '</span><span class="zrow"><span class="zstar">⭐ ' + zoneStars(z) + '</span><span class="zb boss">魔王關</span></span></span></a>';
+          '<span class="zlabel"><span class="zname">' + esc(z.name) + '</span><span class="zrow"><span class="zstar">⭐ ' + zoneStars(z) + '</span></span></span></a>';
         return;
       }
       var full = P.fullness(App.store.park, z.id, t), food = P.zone(App.store.park, z.id).food, mood = P.mood(full);
