@@ -74,11 +74,17 @@
       if (got) window.ParkCore.addFood(store.park, zid, got);
       App.lastFood = { zone: zid, got: got };
     }
+    // 家養的寵物（老師要求）：拿到的星星越多，越容易遇到一隻新寵物
+    App.lastPet = stars > 0 ? window.ParkCore.rollPet(store.park, stars, Math.random, Date.now()) : null;
     store.stages[id] = rec; save();
-    return { rec: rec, isRecord: isRecord, food: App.lastFood };
+    return { rec: rec, isRecord: isRecord, food: App.lastFood, pet: App.lastPet };
   }
 
   function $(id) { return document.getElementById(id); }
+  /* 寵物圖：有 images/pets/pXX.webp 就用圖，沒有先用 emoji */
+  function petImg(p, cls) {
+    return '<span class="pet-art ' + (cls || '') + '"><img src="images/pets/' + p.id + '.webp" alt="" onload="this.parentNode.classList.add(\'has-img\')" onerror="this.remove()"><span class="pet-emoji" aria-hidden="true">' + p.emoji + '</span></span>';
+  }
 
   /* ---------- 手機版／網頁版 ----------
    * 學習樂園首頁一開始讓學生選，存在 localStorage 的 sedu:device（同一個 github.io 網址底下國語、數學共用），
@@ -297,10 +303,12 @@
     var P0 = window.ParkCore;
     $('end-score').innerHTML = o.scoreHTML + (fz ? '<span class="end-food"><img src="images/animals/' + fz.animal + '-food.webp" alt="" onerror="this.remove()">得到 <b>' + lf.got + '</b> 份糧食，' + (P0.zone(store.park, String(fz.id)).isNew ? '發現隱藏版動物了！回樂園看看「' + esc(fz.name) + '」住著誰吧！' : '回樂園餵「' + esc(fz.name) + '」的小動物吧！') + '</span>' : lf && lf.got && lf.boss ? '<span class="end-food">打倒魔王！' + lf.boss.members.map(function (m) { return '「' + esc(m.name) + '」'; }).join('') + '的小動物，各得到 <b>' + lf.got + '</b> 份糧食！</span>' : '');
     App.lastFood = null;
+    var pet = App.lastPet; App.lastPet = null;
+    if (pet) $('end-score').innerHTML += '<span class="end-food end-pet">' + petImg(pet, 'end-pet-img') + '<span>🎉 遇到新寵物了：<b>' + esc(pet.name) + '</b>' + (pet.tier === 3 ? '（超稀有！）' : pet.tier === 2 ? '（稀有！）' : '') + '<br>牠會在樂園裡散步，打開「📖 圖鑑」看看吧！</span></span>';
     $('end-record').hidden = !o.isRecord;
     $('end-best').textContent = o.bestText || '';
     $('end-review').innerHTML = o.reviewHTML || '';
-    $('end-say').dataset.say = plain(o.say || o.title);
+    $('end-say').dataset.say = plain(o.say || o.title) + (pet ? '。遇到新寵物了：' + pet.name + '！' : '');
     againCb = o.again; show('ov-end');
     if (o.stars > 0) SFX.win();
     speak(o.say || o.title);
@@ -328,7 +336,7 @@
   window.App = {
     vgrid: vgrid, sayBtn: sayBtn, fmt: fmt, plain: plain, countdown: countdown, setDevice: setDevice, device: 'web',
     GRADE: GRADE, UNITS: UNITS, STAGES: STAGES, store: store, save: save, saveResult: saveResult,
-    $: $, esc: esc, starsHTML: starsHTML, show: show, hide: hide, speak: speak, SFX: SFX,
+    $: $, esc: esc, petImg: petImg, starsHTML: starsHTML, show: show, hide: hide, speak: speak, SFX: SFX,
     showScreen: showScreen, toMap: toMap, speakThen: speakThen, pause: pause, showEnd: showEnd, renderMap: renderMap, cardHTML: cardHTML, stageStars: stageStars,
     KEEPERS: KEEPERS, keeperOf: keeperOf, setKeeper: setKeeper, keeperImg: keeperImg, syncKeeper: syncKeeper,
     modes: {}

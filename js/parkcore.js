@@ -48,7 +48,36 @@
   }
   function mood(full) { return full >= FULL ? 'happy' : 'hungry'; }
 
-  var api = { zones: zones, zoneOfStage: zoneOfStage, blank: blank, zone: zone, fullness: fullness, addFood: addFood, feed: feed, found: found, takeNew: takeNew, mood: mood, FULL: FULL };
+  /* ---------- 動物名字（圖鑑用，跟 docs/codex-animals.md 一樣） ---------- */
+  var ANIMAL_NAMES = { a01: '臺灣黑熊', a02: '小白兔', a03: '熊貓', a04: '赤腹松鼠', a05: '國王企鵝', a06: '無尾熊', a07: '長頸鹿',
+    a08: '亞洲小象', a09: '刺蝟', a10: '河馬', a11: '梅花鹿', a12: '小豬', a13: '小熊貓' };
+
+  /* ---------- 家養的寵物（老師要求）：玩完一關隨機遇到，答得越好越容易遇到；得到後在樂園裡散步，不會消失 ----------
+     tier：1 常見、2 稀有、3 超稀有。圖放 images/pets/pXX.webp（畫圖說明 docs/gemini-pets.md），沒有圖先用 emoji。 */
+  var PETS = [
+    ['p01', '柴犬', 1, '🐕'], ['p02', '虎斑貓', 1, '🐈'], ['p03', '黃金鼠', 1, '🐹'], ['p04', '垂耳兔', 1, '🐇'], ['p05', '天竺鼠', 1, '🐹'],
+    ['p06', '金魚', 1, '🐠'], ['p07', '虎皮鸚鵡', 1, '🦜'], ['p08', '巴西龜', 1, '🐢'], ['p09', '臘腸狗', 1, '🐕'], ['p10', '文鳥', 1, '🐦'],
+    ['p11', '柯基犬', 2, '🐕'], ['p12', '布偶貓', 2, '🐈'], ['p13', '龍貓', 2, '🐭'], ['p14', '玄鳳鸚鵡', 2, '🦜'], ['p15', '黃金獵犬', 2, '🦮'], ['p16', '蜜袋鼯', 2, '🐿️'],
+    ['p17', '薩摩耶犬', 3, '🐕'], ['p18', '豹紋貓', 3, '🐆'], ['p19', '鬃獅蜥', 3, '🦎'], ['p20', '邊境牧羊犬', 3, '🐕']
+  ].map(function (x) { return { id: x[0], name: x[1], tier: x[2], emoji: x[3] }; });
+  var PET_CHANCE = { 1: 0.05, 2: 0.15, 3: 0.35 };   // 拿到幾顆星 → 遇到寵物的機率
+  var TIER_WEIGHT = { 1: 75, 2: 20, 3: 5 };
+  function pets(state) { return state.pets || (state.pets = {}); }
+  function hasPet(state, id) { return !!pets(state)[id]; }
+  /* 玩完一關：stars 0～3，rnd 是 Math.random。遇到還沒有的寵物就收進來，回傳那隻寵物；沒遇到回傳 null */
+  function rollPet(state, stars, rnd, now) {
+    var chance = PET_CHANCE[stars] || 0, own = pets(state);
+    if (!chance || rnd() >= chance) return null;
+    var left = PETS.filter(function (p) { return !own[p.id]; });
+    if (!left.length) return null;
+    var total = 0; left.forEach(function (p) { total += TIER_WEIGHT[p.tier]; });
+    var r = rnd() * total, pick = left[left.length - 1];
+    for (var i = 0; i < left.length; i++) { r -= TIER_WEIGHT[left[i].tier]; if (r < 0) { pick = left[i]; break; } }
+    own[pick.id] = now || Date.now();
+    return pick;
+  }
+
+  var api = { ANIMAL_NAMES: ANIMAL_NAMES, PETS: PETS, PET_CHANCE: PET_CHANCE, pets: pets, hasPet: hasPet, rollPet: rollPet, zones: zones, zoneOfStage: zoneOfStage, blank: blank, zone: zone, fullness: fullness, addFood: addFood, feed: feed, found: found, takeNew: takeNew, mood: mood, FULL: FULL };
   root.ParkCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

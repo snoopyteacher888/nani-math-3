@@ -83,9 +83,9 @@
         (P.found(App.store.park, z.id) ? imgTag(z, mood, 'zani') : '') + '<span class="zlabel"><span class="zname">' + esc(title(z)) + '</span><span class="zrow"><span class="zstar">⭐ ' + zoneStars(z) + '</span>' + badge + '</span></span></a>';
     });
     var first = !box.firstChild, sl = box.scrollLeft, st = box.scrollTop;
-    box.innerHTML = '<div class="park-in"><img class="park-art" src="images/park/bg.webp" alt="" draggable="false">' + html +
+    box.innerHTML = '<div class="park-in"><img class="park-art" src="images/park/bg.webp" alt="" draggable="false">' + html + petsHTML() +
       '<div class="walker" id="walker" aria-hidden="true"><div class="wk-flip">' + App.keeperImg(App.keeperOf(), '', 'data-keeper') + '</div></div></div>';
-    fit(); placeWalker();
+    fit(); placeWalker(); placePets();
     if (first) setTimeout(function () { fit(); box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2; box.scrollTop = (box.scrollHeight - box.clientHeight) / 2; }, 0);
     else { box.scrollLeft = sl; box.scrollTop = st; }
   }
@@ -229,7 +229,73 @@
   $('set-close').onclick = function () { App.hide('ov-set'); };
   $('ov-set').addEventListener('click', function (e) { if (e.target === this) App.hide('ov-set'); });
 
+  /* ---------- 家養的寵物在樂園的步道上散步（老師要求：得到後一直都在，不會消失） ----------
+     每隻寵物記住現在走到哪個路口（PW），每隔幾秒走到相鄰的路口；重畫地圖時位置不變 */
+  var PW = {}, NODES = Object.keys(ROADS);
+  function ownedPets() { var own = P.pets(App.store.park); return P.PETS.filter(function (p) { return own[p.id]; }); }
+  function petsHTML() {
+    return ownedPets().map(function (p) {
+      if (!PW[p.id]) { var n = NODES[Math.floor(Math.random() * NODES.length)]; PW[p.id] = { node: n, x: ROADS[n][0], y: ROADS[n][1], left: Math.random() < .5, next: Date.now() + Math.random() * 3000 }; }
+      return '<div class="pet-walk tier' + p.tier + '" data-pet="' + p.id + '" title="' + esc(p.name) + '"><div class="pw-flip">' + App.petImg(p) + '</div></div>';
+    }).join('');
+  }
+  function placePets() {
+    Object.keys(PW).forEach(function (id) {
+      var el = document.querySelector('.pet-walk[data-pet="' + id + '"]'), w = PW[id]; if (!el) return;
+      el.style.left = (w.x / MW * 100) + '%'; el.style.top = (w.y / MH * 100) + '%';
+      el.style.transitionDuration = (w.dur || 0) + 'ms';
+      el.classList.toggle('left', w.left); el.classList.toggle('moving', !!w.dur && Date.now() < w.until);
+    });
+  }
+  function petsTick() {
+    var t = Date.now(), changed = false;
+    Object.keys(PW).forEach(function (id) {
+      var w = PW[id];
+      if (w.until && t >= w.until && w.dur) { w.dur = 0; changed = true; }
+      if (t < w.next) return;
+      var nb = ADJ[w.node] || [], go = nb[Math.floor(Math.random() * nb.length)];
+      if (!go) return;
+      var to = ROADS[go[0]], d = Math.hypot(to[0] - w.x, to[1] - w.y);
+      w.dur = Math.max(1200, d * 22); w.left = to[0] < w.x; w.x = to[0]; w.y = to[1]; w.node = go[0];
+      w.until = t + w.dur; w.next = w.until + 800 + Math.random() * 4000;  /* 走到了停一下，閒閒地看看四周 */
+      changed = true;
+    });
+    if (changed) placePets();
+  }
+  setInterval(function () { if (!$('map').hidden && !document.hidden) petsTick(); }, 400);
+
+  /* ---------- 動物圖鑑 ---------- */
+  function cell(inner, name, sub, cls) {
+    return '<div class="bk-cell ' + (cls || '') + '"><div class="bk-pic">' + inner + '</div><div class="bk-name">' + name + '</div>' + (sub ? '<div class="bk-sub">' + sub + '</div>' : '') + '</div>';
+  }
+  function openBook() {
+    var t = now(), park = App.store.park, zs = ZONES.filter(function (z) { return !z.boss; }), seen = {}, nA = 0;
+    var animals = zs.filter(function (z) { if (seen[z.animal]) return false; seen[z.animal] = true; return true; }).map(function (z) {
+      var mine = zs.filter(function (y) { return y.animal === z.animal; }), f = mine.filter(function (y) { return P.found(park, y.id); });
+      if (!f.length) return cell('', '？', '', 'empty');
+      nA++;
+      var y = f[0], full = P.fullness(park, y.id, t), mood = P.mood(full), food = P.zone(park, y.id).food;
+      return cell('<img src="' + img(y, mood) + '" alt="" onerror="this.remove()">', esc(P.ANIMAL_NAMES[z.animal] || ''),
+        esc(title(y)) + '<br>' + (mood === 'happy' ? '吃飽了 ♥' : '肚子餓了') + '　飽足 ' + full + '/' + P.FULL + (food ? '<br>糧食 ' + food + ' 份' : ''), mood);
+    });
+    var own = P.pets(park), nP = 0;
+    var pets = P.PETS.map(function (p) {
+      if (!own[p.id]) return cell('', '？', '', 'empty');
+      nP++;
+      var d = new Date(own[p.id]);
+      return cell(App.petImg(p), esc(p.name), (p.tier === 3 ? '⭐⭐⭐ 超稀有' : p.tier === 2 ? '⭐⭐ 稀有' : '⭐ 常見') + '<br>' + (d.getMonth() + 1) + '/' + d.getDate() + ' 來到樂園', 'tier' + p.tier);
+    });
+    $('book-body').innerHTML =
+      '<h3>🎡 樂園的動物 <small>' + nA + ' / ' + animals.length + '</small></h3><p class="sub">玩關卡拿到糧食，就會發現住在那一區的動物。</p><div class="bk-grid">' + animals.join('') + '</div>' +
+      '<h3>🏠 家養的寵物 <small>' + nP + ' / ' + P.PETS.length + '</small></h3><p class="sub">玩完一關有機會遇到，星星越多越容易遇到！遇到的寵物會在樂園裡散步。</p><div class="bk-grid">' + pets.join('') + '</div>';
+    App.show('ov-book'); document.querySelector('.book-dlg').scrollTop = 0;
+  }
+  $('btn-book').onclick = function () { App.SFX.pick(); openBook(); };
+  $('book-close').onclick = function () { App.hide('ov-book'); };
+  $('ov-book').addEventListener('click', function (e) { if (e.target === this) App.hide('ov-book'); });
+
   App.renderPark = renderPark;
+  App.openBook = openBook;
   App.openZone = openZone;
   App.walkTo = walkTo;
   App.parkFit = fit;

@@ -10,6 +10,8 @@
 - 每過一天飽足度 −5，大約兩天後又會肚子餓，要回來玩關卡再餵。
 - 紀錄存在這台裝置（全班一起養）。設定（手機版／網頁版、注音、自動念題目、音效）在右上角 ⚙️。
 - 動物圖放 `images/animals/aXX-hungry|eating|happy|food.webp`；還沒有圖時顯示灰色剪影。給畫圖 AI 的說明在 `docs/codex-animals.md`。
+- **家養的寵物（20 隻）**：玩完一關隨機遇到（1 顆星 5%、2 顆星 15%、3 顆星 35%；常見 75%、稀有 20%、超稀有 5%，只會遇到還沒有的）。遇到後在樂園步道上散步，不會消失。規則在 `js/parkcore.js` 的 `PETS`、`rollPet`；圖放 `images/pets/pXX.webp`，還沒有圖用 emoji；給 Gemini 的說明在 `docs/gemini-pets.md`。
+- **📖 動物圖鑑**（地圖右上角）：樂園的動物（飽足度、糧食）和家養的寵物；還沒得到的只畫一個空的框。
 - 立體地圖（底圖 `images/park/bg.webp`、13 個設施 `images/park/t01～t13.webp`）：給畫圖 AI 的說明在 `docs/codex-park-map.md`。沒有圖時用色塊地圖。
 - 程式：`js/parkcore.js`（區域、糧食、餵食、每天變餓的規則，有測試 `node tests/park.test.js`）、`js/park.js`（地圖和區域面板）。
 

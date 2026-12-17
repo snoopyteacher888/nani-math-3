@@ -64,3 +64,22 @@ const old = { zones: { '3': { food: 0, full: 4, at: t }, '4': { food: 2, full: 0
 assert.strictEqual(P.found(old, '3'), true); assert.strictEqual(P.found(old, '4'), true);
 assert.strictEqual(P.takeNew(old, '3'), false);
 console.log('全部通過');
+
+// 家養的寵物：玩完一關隨機遇到，星星越多越容易；遇到的是還沒有的，收進來就一直在
+{
+  const st = P.blank();
+  const seq = a => { let i = 0; return () => a[i++ % a.length]; };
+  assert.strictEqual(P.rollPet(st, 0, seq([0]), 1), null, '0 顆星不會遇到');
+  assert.strictEqual(P.rollPet(st, 3, seq([0.5]), 1), null, '機率外沒遇到');
+  const p = P.rollPet(st, 3, seq([0.1, 0]), 1);
+  assert.ok(p && P.hasPet(st, p.id), '3 顆星有機會遇到');
+  assert.strictEqual(P.PETS.length, 20);
+  assert.ok(P.PET_CHANCE[3] > P.PET_CHANCE[2] && P.PET_CHANCE[2] > P.PET_CHANCE[1]);
+  for (let i = 0; i < 200; i++) P.rollPet(st, 3, seq([0, Math.random()]), 2);
+  assert.strictEqual(Object.keys(P.pets(st)).length, 20, '最後全部收集到，不會重複');
+  assert.strictEqual(P.rollPet(st, 3, seq([0, 0]), 3), null, '全部都有了就不會再遇到');
+  // 稀有度：大部分是常見的
+  let common = 0; for (let i = 0; i < 300; i++) { const s2 = P.blank(); const q = P.rollPet(s2, 3, seq([0, Math.random()]), 1); if (q.tier === 1) common++; }
+  assert.ok(common > 180, '常見的比較多');
+}
+console.log('park ok (pets)');

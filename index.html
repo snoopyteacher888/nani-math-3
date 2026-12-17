@@ -20,6 +20,7 @@
       <div class="total">我的星星 <b id="total-stars">0</b> 顆 ⭐</div>
     </header>
     <div class="park" id="park"></div>
+    <button class="book-fab" type="button" id="btn-book" aria-label="動物圖鑑">📖 圖鑑</button>
   </main>
 
   <!-- ===== 🏃 跑酷（直向：往上跑、左右閃、撞到 Q 出題） ===== -->
@@ -323,6 +324,15 @@
   </div>
 
   <!-- ===== ⚙️ 設定 ===== -->
+  <!-- 動物圖鑑（老師要求）：樂園的動物、家養的寵物目前的樣子；還沒得到的只畫一個空的框 -->
+  <div class="overlay" id="ov-book" hidden>
+    <div class="dialog book-dlg">
+      <h2>📖 動物圖鑑 <button class="say" type="button" data-say="動物圖鑑。上面是樂園裡的動物，下面是家養的寵物。空的框是還沒有遇到的。" aria-label="念出來">🔊</button></h2>
+      <div id="book-body"></div>
+      <button class="btn primary" type="button" id="book-close">回樂園</button>
+    </div>
+  </div>
+
   <div class="overlay" id="ov-set" hidden>
     <div class="dialog set-dlg">
       <h2>⚙️ 設定</h2>
