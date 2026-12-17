@@ -28,7 +28,7 @@
     var o = [ans]; wrongs.forEach(function (w) { if (o.indexOf(w) < 0 && o.length < 3) o.push(w); });
     var s = { opts: shuffle(o), ans: ans, why: why }; for (var k in extra || {}) s[k] = extra[k]; return s;
   }
-  /* 題目的圖（js/wordvis.js）；沒有載入就不畫 */
+  /* 題目的圖（目前不畫，V() 會回傳空字串） */
   function V(name) { var W = (root.MathQ || {}).WV; return W && W[name] ? W[name].apply(null, [].slice.call(arguments, 1)) : ''; }
   function P(o) { o.ask = o.ask == null ? o.sents.length - 1 : o.ask; o.opt = o.opt || []; return o; }
 

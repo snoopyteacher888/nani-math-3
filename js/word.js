@@ -25,7 +25,7 @@
   /* 以前玩每個關卡前都要先做一題應用題；現在拿掉了，改成每個單元有一關「應用題」（mode: 'word'） */
   App.gate = function (s, cb) { App.curStage = s; cb(); };
 
-  /* ---------- 應用題關卡：連做 S.n 題，看錯幾次給星星，糧食加倍（common.js saveResult 的 food） ---------- */
+  /* ---------- 應用題關卡：連做 S.n 題，看錯幾次給星星，糧食更多（common.js saveResult 的 food） ---------- */
   var S = null;
   App.modes.word = { open: function (s) { startSet(s); } };
   function startSet(s) {
@@ -71,7 +71,6 @@
       return '<span class="' + cls + '" data-s="' + i + '">' + tokenize(s) + '</span>';
     }).join('');
     $('w-text').className = 'w-text phase-' + W.phase;
-    var vis = $('w-vis'); if (vis.dataset.for !== String(W.id)) { vis.innerHTML = p.vis || ''; vis.hidden = !p.vis; vis.dataset.for = W.id; }
     markNums();
     $('w-work').innerHTML = W.work && W.work.length ? '<span class="w-work-h">算法</span>' + W.work.map(function (w, i) { return '<span class="w-line">' + (W.work.length > 1 ? (i + 1) + '. ' : '') + fmt(w) + '</span>'; }).join('') : '';
     $('w-prog').textContent = (S ? '第 ' + S.k + ' 題／共 ' + S.n + ' 題・' : '') + (W.phase === 'done' ? '完成了！' : '第 ' + stepNo() + ' 步／共 ' + totalSteps() + ' 步');

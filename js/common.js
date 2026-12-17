@@ -8,11 +8,11 @@
   /* 年級：學習樂園的五、六年級數學還沒有課本單元，先用 ?grade=5 / ?grade=6 打開「只有九九乘法」的版本（自己的紀錄、預設不加注音） */
   var GRADE = (/[?&]grade=([3456])\b/.exec(location.search) || [])[1] || window.SITE_GRADE || '3'; // 每個網站的 js/site.js 設定年級
   var UNITS = GRADE === '4' ? window.MathQ.G4 : GRADE === '5' ? window.MathQ.G5 : GRADE === '6' ? window.MathQ.G6 : window.MathQ.UNITS; // 四、五、六年級：翰林版
-  /* 每個單元都有一關「應用題」（題庫 js/wordq.js、玩法 js/word.js）：連做 3 題，糧食加倍 */
+  /* 每個單元都有一關「應用題」（題庫 js/wordq.js、玩法 js/word.js）：連做 3 題，糧食更多 */
   var WBANK = ((window.MathQ || {}).WORD || {})[GRADE] || {};
   UNITS.forEach(function (u) {
     if (u.boss || !WBANK[String(u.id)] || u.stages.some(function (s) { return s.mode === 'word'; })) return;
-    u.stages.push({ id: u.id + '-w', mode: 'word', label: '應用題', food: 2, n: 3, name: '應用題挑戰', desc: '讀懂題目、一步一步算，連做 3 題。糧食加倍！' });
+    u.stages.push({ id: u.id + '-w', mode: 'word', label: '應用題', food: 2, n: 3, name: '應用題挑戰', desc: '讀懂題目、一步一步算，連做 3 題。糧食更多！' });
   });
   var STAGES = {};
   UNITS.forEach(function (u) { u.stages.forEach(function (s) { s.unit = u; s.mode = s.mode || 'run'; STAGES[s.id] = s; }); });
@@ -201,7 +201,7 @@
     return '<div class="cell' + (s.mode === 'mono' ? ' cell-wide' : '') + '">' + sayBtn((s.mode === 'nine' || s.mode === 'mono' || s.mode === 'word' ? '' : '關卡 ' + s.id + '，') + s.name + '，' + mn + '。' + s.desc) +
       '<button class="stage-card has-art' + (s.mode === 'mono' ? ' mono-card' : '') + '" type="button" data-stage="' + s.id + '">' +
       '<img class="sart" src="images/cards/' + (s.mode === 'nine' ? 'nine' : s.mode === 'mono' ? 'mono' : 'g' + GRADE + '-' + s.id) + '.webp" alt="" loading="lazy" onerror="this.parentNode.classList.remove(\'has-art\');this.remove()">' +
-      '<span class="sid">' + (s.mode === 'nine' ? '每天練一練' : s.mode === 'mono' ? '👾 魔王關' : s.mode === 'word' ? '📝 應用題・糧食加倍' : '關卡 ' + s.id + '・' + mn) + '</span><span class="sname">' + esc(s.name) + '</span><span class="sdesc">' + esc(s.desc) + '</span>' +
+      '<span class="sid">' + (s.mode === 'nine' ? '每天練一練' : s.mode === 'mono' ? '👾 魔王關' : s.mode === 'word' ? '📝 應用題・糧食更多' : '關卡 ' + s.id + '・' + mn) + '</span><span class="sname">' + esc(s.name) + '</span><span class="sdesc">' + esc(s.desc) + '</span>' +
       '<span class="srow"><span class="stars">' + starRow + '</span><span class="best">' + best + '</span></span></button></div>';
   }
   /* 地圖：樂園平面圖（js/park.js 畫）；這裡只算總星星 */
