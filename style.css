@@ -1002,3 +1002,4 @@ html:not(.dev-phone) #mono .mn-sheet { justify-content: center; }
 /* 上／下學期切換 */
 .sem-switch { display: inline-block; margin-left: 8px; padding: 4px 12px; border-radius: 999px; background: #fff; color: #2f6f4f; border: 2px solid #8cc9a4; font-weight: 700; font-size: .9em; text-decoration: none; vertical-align: middle; }
 .sem-switch:hover { background: #eaf7ef; }
+.zone-deco { position: absolute; pointer-events: none; }

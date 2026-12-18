@@ -13,6 +13,11 @@
   /* 還沒有圖的時候：灰色剪影（圓頭圓身的小動物） */
   var ZONES = P.zones(App.UNITS), byId = {};
   ZONES.forEach(function (z) { byId[z.id] = z; });
+  /* 區域比草地少（例如下學期）：先用大草地，不要讓最大的草地空著；順序照原本（靠近門口的先） */
+  var LAWN_PRIO = [0, 1, 2, 3, 11, 12, 4, 5, 9, 10, 6, 7, 8];
+  var NREG = ZONES.filter(function (z) { return !z.boss; }).length;
+  var USE = LAWN_PRIO.slice(0, Math.min(NREG, LAWN_PRIO.length)).sort(function (a, b) { return a - b; });
+  function slot(i) { return i < USE.length ? USE[i] : i; }
   function bossImg(z) { return 'images/park/boss' + bossNo(z) + '.webp'; } // Codex 畫好前先用 .svg
   function bossErr(z) { return "this.onerror=null;this.src='images/park/boss" + bossNo(z) + ".svg'"; }
   function img(z, kind) { return 'images/animals/' + z.animal + '-' + kind + '.webp'; }
@@ -52,13 +57,13 @@
   var BOSS = [[605, 174, 212], [1005, 174, 212]];
   var BOSS_STOPS = [['nw', 663, 228], ['t1', 968, 228]];
   function bossNo(z) { return +z.id.replace('boss', '') || 1; }
-  function stopOf(zid) { var z = byId[zid]; if (z && z.boss) return BOSS_STOPS[(bossNo(z) - 1) % 2]; var i = ZONES.indexOf(z); return STOPS[(i < 0 ? 0 : i) % STOPS.length]; }
+  function stopOf(zid) { var z = byId[zid]; if (z && z.boss) return BOSS_STOPS[(bossNo(z) - 1) % 2]; var i = ZONES.indexOf(z); return STOPS[slot(i < 0 ? 0 : i) % STOPS.length]; }
   var W = { x: 800, y: 905, node: 'gate', left: false, anim: null };
   var INSTANT = /[?&](debug|nowalk)/.test(location.search) && !/[?&]walk/.test(location.search); // 測試網址不走路，直接打開
 
   /* 設施圖的位置：設施底下的草地平台中心（圖高 78% 的地方）對準草地中心；越下面（越近）畫在越前面 */
   function bossBox(z) { var b = BOSS[(bossNo(z) - 1) % 2], w = b[2], h = w * .75; return [b[0] - w / 2, b[1] - h, w, h]; }
-  function boxOf(z, i) { return z.boss ? bossBox(z) : tileBox(LAWNS[i % LAWNS.length]); }
+  function boxOf(z, i) { return z.boss ? bossBox(z) : tileBox(LAWNS[slot(i) % LAWNS.length]); }
   function tileBox(l) { var w = Math.max(158, Math.min(252, l[2] * .78)), h = w * .75; return [l[0] - w / 2, l[1] - h * .74, w, h]; }
 
   function renderPark() {
@@ -78,6 +83,13 @@
       html += '<a class="zone" role="button" tabindex="0" data-zone="' + esc(z.id) + '" style="left:' + (bx[0] / MW * 100) + '%;top:' + (bx[1] / MH * 100) + '%;width:' + (bx[2] / MW * 100) + '%;height:' + (bx[3] / MH * 100) + '%;--zc:' + COLORS[i % COLORS.length] + '">' +
         '<img class="ztile" src="images/park/t' + z.animal.slice(1) + '.webp" alt="" onload="this.parentNode.classList.add(\'tiled\')" onerror="this.remove()">' +
         (P.found(App.store.park, z.id) ? imgTag(z, mood, 'zani') : '') + '<span class="zlabel"><span class="zname">' + esc(title(z)) + '</span><span class="zrow"><span class="zstar">⭐ ' + zoneStars(z) + '</span>' + badge + '</span></span></a>';
+    });
+    /* 沒用到的草地：放裝飾用的設施（不能點），地圖才不會空空的 */
+    var spare = []; for (var k = NREG + 1; k <= LAWNS.length; k++) spare.push(k);
+    LAWNS.forEach(function (l, li) {
+      if (USE.indexOf(li) >= 0 || !spare.length) return;
+      var n = spare.shift(), b = tileBox(l);
+      html = '<div class="zone-deco" aria-hidden="true" style="left:' + (b[0] / MW * 100) + '%;top:' + (b[1] / MH * 100) + '%;width:' + (b[2] / MW * 100) + '%;height:' + (b[3] / MH * 100) + '%"><img class="ztile" src="images/park/t' + (n < 10 ? '0' : '') + n + '.webp" alt="" onerror="this.remove()"></div>' + html;
     });
     var first = !box.firstChild, sl = box.scrollLeft, st = box.scrollTop;
     box.innerHTML = '<div class="park-in"><img class="park-art" src="images/park/bg.webp" alt="" draggable="false">' + html + petsHTML() +
