@@ -3,7 +3,9 @@ const assert = require('assert');
 require('../js/questions.js');
 require('../js/questions56.js');
 require('../js/questions4.js');
+require('../js/questionsB.js');
 require('../js/wordq.js');
+require('../js/wordqB.js');
 const Q = globalThis.MathQ;
 
 // 國字
@@ -17,7 +19,7 @@ const N = 3000;
 const chants = { '7,8': '七八五十六', '8,7': '七八五十六', '3,3': '三三得九', '2,5': '二五一十', '9,9': '九九八十一', '2,6': '二六十二', '4,5': '四五二十', '1,7': '一七得七' };
 for (const [k, v] of Object.entries(chants)) { const [a, b] = k.split(',').map(Number); assert.strictEqual(Q.chant(a, b), v, k); }
 
-for (const u of Q.UNITS.concat(Q.G4, Q.G5, Q.G6)) for (const s of u.stages) {
+for (const u of Q.UNITS.concat(Q.G4, Q.G5, Q.G6, Q.G3B, Q.G4B, Q.G5B, Q.G6B)) for (const s of u.stages) {
   if (s.mode === 'nine') continue; // 九九大冒險不用出題程式
   if (s.mode === 'mole') { // 打地鼠：每條規則的地鼠都要對，該打的要多一點
     for (let t = 0; t < 50; t++) {
@@ -80,7 +82,7 @@ for (const u of Q.UNITS.concat(Q.G4, Q.G5, Q.G6)) for (const s of u.stages) {
   console.log(s.id, s.mode, '|', ex.text || (ex.a + ' ' + ex.op + ' ' + ex.b + ' = ' + ex.ans + (ex.shown !== undefined ? '，同學寫 ' + ex.shown + (ex.why ? '（' + ex.why + '）' : '（對）') : '')));
 }
 // 跑酷難度：每一關的題目都要標 lv（1～3），初階和中階都至少要有 8 種不同的題目
-for (const u of Q.UNITS.concat(Q.G4, Q.G5, Q.G6)) for (const s of u.stages) {
+for (const u of Q.UNITS.concat(Q.G4, Q.G5, Q.G6, Q.G3B, Q.G4B, Q.G5B, Q.G6B)) for (const s of u.stages) {
   if (s.mode !== 'run') continue;
   const pools = { 1: new Set(), 2: new Set(), 3: new Set() };
   for (let i = 0; i < 800; i++) { const q = s.gen(); assert.ok([1, 2, 3].includes(q.lv), s.id + ' 沒有標難度 ' + q.text); pools[q.lv].add(q.text + q.answer + (q.big || '') + (q.review || '')); }
@@ -89,7 +91,7 @@ for (const u of Q.UNITS.concat(Q.G4, Q.G5, Q.G6)) for (const s of u.stages) {
 // 應用題：每個有關卡的單元都要有；問句對、不放用不到的數字（資源班孩子讀題已經很吃力）、照步驟算會得到答案
 const W = Q.WORD, evalStep = (expr, prev) => Function('return ' + expr.replace(/(\d+)\/(\d+)/g, '($1/$2)').replace(/□/g, '(' + prev + ')').replace(/×/g, '*').replace(/÷/g, '/').replace(/＋/g, '+').replace(/－/g, '-'))();
 const valOf = x => { x = String(x); if (x.includes('/')) { const [a, b] = x.split('/').map(Number); return a / b; } return parseFloat(x); };
-for (const [g, units] of [['3', Q.UNITS], ['4', Q.G4], ['5', Q.G5], ['6', Q.G6]]) for (const u of units) {
+for (const [g, units] of [['3', Q.UNITS], ['4', Q.G4], ['5', Q.G5], ['6', Q.G6], ['3b', Q.G3B], ['4b', Q.G4B], ['5b', Q.G5B], ['6b', Q.G6B]]) for (const u of units) {
   if (!u.stages.length) continue;
   const gen = W[g][String(u.id)]; assert.ok(gen, 'G' + g + ' 單元 ' + u.id + ' 沒有應用題');
   for (let i = 0; i < 400; i++) {

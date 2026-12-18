@@ -13,7 +13,7 @@
   'use strict';
 
   var App = window.App, $ = App.$, esc = App.esc, fmt = App.fmt, SFX = App.SFX, speak = App.speak;
-  var BANK = (window.MathQ.WORD || {})[App.GRADE] || {};
+  var BANK = (window.MathQ.WORD || {})[App.WKEY || App.GRADE] || {};
   var SKIP = /[?&]noword\b/.test(location.search);
   var W = null;
 

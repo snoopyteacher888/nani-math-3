@@ -1,9 +1,9 @@
 // 魔王大富翁：每一組的每個單元都要能出選擇題，答案一定在選項裡
 globalThis.window = undefined;
-for (const f of ['questions.js', 'questions56.js', 'questions4.js', 'ninew.js', 'monoq.js']) require('../js/' + f);
+for (const f of ['questions.js', 'questions56.js', 'questions4.js', 'questionsB.js', 'ninew.js', 'monoq.js']) require('../js/' + f);
 const assert = require('assert'), M = globalThis.MathQ, mono = M.mono;
-const lists = { 3: M.UNITS, 4: M.G4, 5: M.G5, 6: M.G6 };
-for (const g of ['3', '4', '5', '6']) {
+const lists = { 3: M.UNITS, 4: M.G4, 5: M.G5, 6: M.G6, '3b': M.G3B, '4b': M.G4B, '5b': M.G5B, '6b': M.G6B };
+for (const g of Object.keys(lists)) {
   const bosses = lists[g].filter(u => u.boss);
   assert.strictEqual(bosses.length, 2, 'G' + g + ' 要有兩個魔王關');
   assert.ok(lists[g].slice(-2).every(u => u.boss), '魔王關要放在最後面，原本的區域位置才不會變');

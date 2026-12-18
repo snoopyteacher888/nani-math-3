@@ -7,9 +7,11 @@
 
   /* 年級：學習樂園的五、六年級數學還沒有課本單元，先用 ?grade=5 / ?grade=6 打開「只有九九乘法」的版本（自己的紀錄、預設不加注音） */
   var GRADE = (/[?&]grade=([3456])\b/.exec(location.search) || [])[1] || window.SITE_GRADE || '3'; // 每個網站的 js/site.js 設定年級
-  var UNITS = GRADE === '4' ? window.MathQ.G4 : GRADE === '5' ? window.MathQ.G5 : GRADE === '6' ? window.MathQ.G6 : window.MathQ.UNITS; // 四、五、六年級：翰林版
+  var SEM = (/[?&]sem=([12])\b/.exec(location.search) || [])[1] || '1'; // ?sem=2：下學期
+  var WKEY = GRADE + (SEM === '2' ? 'b' : '');
+  var UNITS = SEM === '2' ? window.MathQ['G' + GRADE + 'B'] : GRADE === '4' ? window.MathQ.G4 : GRADE === '5' ? window.MathQ.G5 : GRADE === '6' ? window.MathQ.G6 : window.MathQ.UNITS; // 四、五、六年級：翰林版
   /* 每個單元都有一關「應用題」（題庫 js/wordq.js、玩法 js/word.js）：連做 3 題，糧食更多 */
-  var WBANK = ((window.MathQ || {}).WORD || {})[GRADE] || {};
+  var WBANK = ((window.MathQ || {}).WORD || {})[WKEY] || {};
   UNITS.forEach(function (u) {
     if (u.boss || !WBANK[String(u.id)] || u.stages.some(function (s) { return s.mode === 'word'; })) return;
     u.stages.push({ id: u.id + '-w', mode: 'word', label: '應用題', food: 2, n: 3, name: '應用題挑戰', desc: '讀懂題目、一步一步算，連做 3 題。糧食更多！' });
@@ -19,6 +21,7 @@
 
   /* ---------- 紀錄（只存在這台裝置的瀏覽器） ---------- */
   var KEY = GRADE === '3' ? 'nani-math-3:v1' : 'math-g' + GRADE + ':v1';
+  if (SEM === '2') KEY += ':s2';
   var store = (function () { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
   store.stages = store.stages || {};
   store.park = store.park || window.ParkCore.blank(); // 樂園：每一區的糧食和飽足度（js/parkcore.js）
@@ -200,7 +203,7 @@
     }
     return '<div class="cell' + (s.mode === 'mono' ? ' cell-wide' : '') + '">' + sayBtn((s.mode === 'nine' || s.mode === 'mono' || s.mode === 'word' ? '' : '關卡 ' + s.id + '，') + s.name + '，' + mn + '。' + s.desc) +
       '<button class="stage-card has-art' + (s.mode === 'mono' ? ' mono-card' : '') + '" type="button" data-stage="' + s.id + '">' +
-      '<img class="sart" src="images/cards/' + (s.mode === 'nine' ? 'nine' : s.mode === 'mono' ? 'mono' : 'g' + GRADE + '-' + s.id) + '.webp" alt="" loading="lazy" onerror="this.parentNode.classList.remove(\'has-art\');this.remove()">' +
+      '<img class="sart" src="images/cards/' + (s.mode === 'nine' ? 'nine' : s.mode === 'mono' ? 'mono' : 'g' + WKEY + '-' + s.id) + '.webp" alt="" loading="lazy" onerror="this.parentNode.classList.remove(\'has-art\');this.remove()">' +
       '<span class="sid">' + (s.mode === 'nine' ? '每天練一練' : s.mode === 'mono' ? '👾 魔王關' : s.mode === 'word' ? '應用題・糧食更多' : '關卡 ' + s.id + '・' + mn) + '</span><span class="sname">' + esc(s.name) + '</span><span class="sdesc">' + esc(s.desc) + '</span>' +
       '<span class="srow"><span class="stars">' + starRow + '</span><span class="best">' + best + '</span></span></button></div>';
   }
@@ -335,19 +338,26 @@
 
   window.App = {
     vgrid: vgrid, sayBtn: sayBtn, fmt: fmt, plain: plain, countdown: countdown, setDevice: setDevice, device: 'web',
-    GRADE: GRADE, UNITS: UNITS, STAGES: STAGES, store: store, save: save, saveResult: saveResult,
+    GRADE: GRADE, SEM: SEM, WKEY: WKEY, UNITS: UNITS, STAGES: STAGES, store: store, save: save, saveResult: saveResult,
     $: $, esc: esc, petImg: petImg, starsHTML: starsHTML, show: show, hide: hide, speak: speak, SFX: SFX,
     showScreen: showScreen, toMap: toMap, speakThen: speakThen, pause: pause, showEnd: showEnd, renderMap: renderMap, cardHTML: cardHTML, stageStars: stageStars,
     KEEPERS: KEEPERS, keeperOf: keeperOf, setKeeper: setKeeper, keeperImg: keeperImg, syncKeeper: syncKeeper,
     modes: {}
   };
-  if (GRADE !== '3') {
-    var gname = { 4: '四', 5: '五', 6: '六' }[GRADE];
-    document.title = '數學' + gname + '上學習樂園';
-    document.querySelector('.map-hero h1').innerHTML = '<span class="brand">數學</span>' + gname + '上學習樂園';
-    $('grade-sub').textContent = '翰林版・' + gname + '年級上學期';
-    document.querySelector('.map-hero .say').dataset.say = '數學' + gname + '上學習樂園。點一個區域，玩關卡拿糧食，餵小動物吃吧！';
+  if (GRADE !== '3' || SEM === '2') {
+    var gname = { 3: '三', 4: '四', 5: '五', 6: '六' }[GRADE], half = SEM === '2' ? '下' : '上';
+    document.title = '數學' + gname + half + '學習樂園';
+    document.querySelector('.map-hero h1').innerHTML = '<span class="brand">數學</span>' + gname + half + '學習樂園';
+    $('grade-sub').textContent = (GRADE === '3' ? '南一版・' : '翰林版・') + gname + '年級' + half + '學期';
+    document.querySelector('.map-hero .say').dataset.say = '數學' + gname + half + '學習樂園。點一個區域，玩關卡拿糧食，餵小動物吃吧！';
   }
+  (function () { // 上／下學期切換
+    var q = new URLSearchParams(location.search); if (SEM === '2') q.delete('sem'); else q.set('sem', '2');
+    var a = document.createElement('a'), qs = q.toString();
+    a.className = 'sem-switch'; a.href = location.pathname + (qs ? '?' + qs : '');
+    a.textContent = SEM === '2' ? '← 回上學期' : '下學期 →';
+    $('grade-sub').parentNode.appendChild(a);
+  })();
   setDevice(detectDevice());
   renderMap();
   applyZhuyin();

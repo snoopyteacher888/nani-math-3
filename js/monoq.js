@@ -12,7 +12,8 @@
  */
 (function (root) {
   'use strict';
-  var GROUPS = { 3: [[1, 2, 3, 4], [5, 6, 7, 8, 9]], 4: [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10]], 5: [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10]], 6: [[1, 2, 3, 4], [5, 6, 7, 8]] };
+  var GROUPS = { 3: [[1, 2, 3, 4], [5, 6, 7, 8, 9]], 4: [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10]], 5: [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10]], 6: [[1, 2, 3, 4], [5, 6, 7, 8]],
+    '3b': [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10]], '4b': [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10]], '5b': [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10]], '6b': [[1, 2, 3], [4, 5, 6]] };
   var CN = ['', '一', '二', '三', '四'];
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   function shuffle(arr) { var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -79,7 +80,7 @@
   }
 
   var MQ = root.MathQ = root.MathQ || {};
-  [['3', MQ.UNITS], ['4', MQ.G4], ['5', MQ.G5], ['6', MQ.G6]].forEach(function (g) {
+  [['3', MQ.UNITS], ['4', MQ.G4], ['5', MQ.G5], ['6', MQ.G6], ['3b', MQ.G3B], ['4b', MQ.G4B], ['5b', MQ.G5B], ['6b', MQ.G6B]].forEach(function (g) {
     var list = g[1]; if (!list || list.some(function (u) { return u.boss; })) return;
     bossUnits(list, g[0]).forEach(function (b) { list.push(b); });
   });
