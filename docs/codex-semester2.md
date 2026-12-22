@@ -116,6 +116,9 @@ node tests/ninew.test.js
 
 四個都要印出「全部通過」，才可以繼續。
 
+**注意：一次只開放一個學期。** 開放哪一個由 `localStorage` 的 `sedu:mathSem`（`'1'`／`'2'`，沒有就照日期：2～7 月下學期）決定，網址的 `?sem=2` 指到關閉的學期會自動改成開放的學期（`js/common.js` 的 `openSem()`；老師在 ⚙️ →「🔒 老師設定」選，`js/teacher.js`，預設密碼 2468）。
+測試下學期前，先在瀏覽器 console 執行 `localStorage.setItem('sedu:mathSem', '2')`，測完再 `localStorage.removeItem('sedu:mathSem')`。
+
 再用瀏覽器打開 `?sem=2&grade=3`、`?sem=2&grade=4`、`?sem=2&grade=5`、`?sem=2&grade=6`（本機可以 `python3 -m http.server 8765`），確認：
 - 每個區域都點得開、沒有錯誤訊息；
 - 改過的單元可以玩完一關。

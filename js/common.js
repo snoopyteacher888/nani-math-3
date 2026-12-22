@@ -7,7 +7,17 @@
 
   /* 年級：學習樂園的五、六年級數學還沒有課本單元，先用 ?grade=5 / ?grade=6 打開「只有九九乘法」的版本（自己的紀錄、預設不加注音） */
   var GRADE = (/[?&]grade=([3456])\b/.exec(location.search) || [])[1] || window.SITE_GRADE || '3'; // 每個網站的 js/site.js 設定年級
-  var SEM = (/[?&]sem=([12])\b/.exec(location.search) || [])[1] || '1'; // ?sem=2：下學期
+  /* 上／下學期只開一個（老師要求：學生會故意點另一個學期）。
+     老師在 ⚙️ →「老師設定」選；沒選就照日期：2～7 月下學期，其他月份上學期。
+     存在 localStorage 的 sedu:mathSem（四個數學網站和首頁是同一個網域，一起生效）。 */
+  function openSem() {
+    try { var v = localStorage.getItem('sedu:mathSem'); if (v === '1' || v === '2') return v; } catch (e) {}
+    var m = new Date().getMonth() + 1; return m >= 2 && m <= 7 ? '2' : '1';
+  }
+  var SEM = openSem(), askSem = (/[?&]sem=([12])\b/.exec(location.search) || [])[1] || '1';
+  if (askSem !== SEM) { // 網址指到關閉的學期：改成開放的學期
+    try { var q0 = new URLSearchParams(location.search); if (SEM === '2') q0.set('sem', '2'); else q0.delete('sem'); var qs0 = q0.toString(); history.replaceState(null, '', location.pathname + (qs0 ? '?' + qs0 : '') + location.hash); } catch (e) {}
+  }
   var WKEY = GRADE + (SEM === '2' ? 'b' : '');
   var UNITS = SEM === '2' ? window.MathQ['G' + GRADE + 'B'] : GRADE === '4' ? window.MathQ.G4 : GRADE === '5' ? window.MathQ.G5 : GRADE === '6' ? window.MathQ.G6 : window.MathQ.UNITS; // 四、五、六年級：翰林版
   /* 每個單元都有一關「應用題」（題庫 js/wordq.js、玩法 js/word.js）：連做 3 題，糧食更多 */
@@ -232,6 +242,7 @@
       return;
     }
     if (node.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(node.nodeName)) return;
+    if (node.classList && node.classList.contains('no-zy')) return; // 老師設定不加注音
     for (var c = node.firstChild; c; c = c.nextSibling) walk(c);
   }
   function applyZhuyin() {
@@ -338,7 +349,7 @@
 
   window.App = {
     vgrid: vgrid, sayBtn: sayBtn, fmt: fmt, plain: plain, countdown: countdown, setDevice: setDevice, device: 'web',
-    GRADE: GRADE, SEM: SEM, WKEY: WKEY, UNITS: UNITS, STAGES: STAGES, store: store, save: save, saveResult: saveResult,
+    GRADE: GRADE, SEM: SEM, openSem: openSem, WKEY: WKEY, UNITS: UNITS, STAGES: STAGES, store: store, save: save, saveResult: saveResult,
     $: $, esc: esc, petImg: petImg, starsHTML: starsHTML, show: show, hide: hide, speak: speak, SFX: SFX,
     showScreen: showScreen, toMap: toMap, speakThen: speakThen, pause: pause, showEnd: showEnd, renderMap: renderMap, cardHTML: cardHTML, stageStars: stageStars,
     KEEPERS: KEEPERS, keeperOf: keeperOf, setKeeper: setKeeper, keeperImg: keeperImg, syncKeeper: syncKeeper,
@@ -351,13 +362,6 @@
     $('grade-sub').textContent = (GRADE === '3' ? '南一版・' : '翰林版・') + gname + '年級' + half + '學期';
     document.querySelector('.map-hero .say').dataset.say = '數學' + gname + half + '學習樂園。點一個區域，玩關卡拿糧食，餵小動物吃吧！';
   }
-  (function () { // 上／下學期切換
-    var q = new URLSearchParams(location.search); if (SEM === '2') q.delete('sem'); else q.set('sem', '2');
-    var a = document.createElement('a'), qs = q.toString();
-    a.className = 'sem-switch'; a.href = location.pathname + (qs ? '?' + qs : '');
-    a.textContent = SEM === '2' ? '← 回上學期' : '下學期 →';
-    $('grade-sub').parentNode.appendChild(a);
-  })();
   setDevice(detectDevice());
   renderMap();
   applyZhuyin();

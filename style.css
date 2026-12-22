@@ -999,7 +999,20 @@ html:not(.dev-phone) #mono .mn-sheet { justify-content: center; }
   .bk-cell.empty { min-height:clamp(115px,23dvh,175px); }
 }
 
-/* 上／下學期切換 */
-.sem-switch { display: inline-block; margin-left: 8px; padding: 4px 12px; border-radius: 999px; background: #fff; color: #2f6f4f; border: 2px solid #8cc9a4; font-weight: 700; font-size: .9em; text-decoration: none; vertical-align: middle; }
-.sem-switch:hover { background: #eaf7ef; }
+/* 老師設定 */
+.teacher-btn { display: block; margin: 10px auto 0; background: none; border: 0; color: #8a7a66; font-size: .85em; text-decoration: underline; cursor: pointer; }
+.teacher-dlg { max-width: 520px; max-height: calc(100vh - 32px); overflow-y: auto; text-align: left; }
+.teacher-dlg h2 { text-align: center; }
+.teacher-dlg h3 { margin: 16px 0 6px; font-size: 1.05em; }
+.teacher-dlg input[type=password] { font-size: 1.2em; padding: 8px 12px; border: 2px solid #d9cdb8; border-radius: 12px; width: 100%; box-sizing: border-box; }
+.t-row input { flex: 1; min-width: 0; }
+.t-row button { white-space: nowrap; }
+.t-row { display: flex; gap: 10px; justify-content: center; align-items: center; margin-top: 12px; }
+.t-row button:not(.big-btn) { padding: 8px 16px; border-radius: 12px; border: 2px solid #d9cdb8; background: #fff; font: inherit; cursor: pointer; }
+.t-opt { display: block; padding: 8px 10px; margin: 4px 0; border: 2px solid #eee3d0; border-radius: 12px; cursor: pointer; }
+.t-opt input { margin-right: 6px; }
+.t-note { font-size: .85em; color: #7a6a55; margin: 0 0 6px; }
+.t-err, .t-msg { color: #c0392b; min-height: 1.2em; margin: 6px 0 0; font-size: .9em; }
+.t-msg { color: #2f6f4f; }
 .zone-deco { position: absolute; pointer-events: none; }
+html.zhuyin .no-zy, html.zhuyin .no-zy button, html.zhuyin .no-zy input { font-family: var(--font); }
