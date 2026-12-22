@@ -6,7 +6,7 @@
  */
 (function () {
   'use strict';
-  var KEY_SEM = 'sedu:mathSem', KEY_PIN = 'sedu:teacherPin', DEFAULT_PIN = '2468';
+  var KEY_SEM = 'sedu:mathSem', KEY_PIN = 'sedu:teacherPin', DEFAULT_PIN = '1151022';
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
   function pin() { return get(KEY_PIN) || DEFAULT_PIN; }
