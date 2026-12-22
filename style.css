@@ -1055,3 +1055,13 @@ html.zhuyin .no-zy, html.zhuyin .no-zy text, html.zhuyin .no-zy button, html.zhu
   .fig-anim, .fig-anim *, .park-in .zone, .park-in .zone-deco, .zone .ztile, .zspark, .zburst { animation: none !important; }
   .zspark, .zburst { display: none; }
 }
+
+/* ===== 走進樂園：2.5D 真人視角（js/park.js walk3d） ===== */
+.w3 { position: fixed; z-index: 60; overflow: hidden; background: linear-gradient(#8FCBF5, #DDF0FF 30%, #6FA24F 30.1%); touch-action: none; cursor: pointer; }
+.w3-plane { position: absolute; left: 0; top: 0; width: 1600px; height: 1000px; transform-origin: 0 0; background: #6FA24F; box-shadow: 0 0 0 3000px #4E7E38; will-change: transform; }
+.w3-plane img { width: 100%; height: 100%; display: block; }
+.w3-sp { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; pointer-events: none; }
+.w3-sp img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 4px 3px rgba(30, 50, 20, .35)); }
+.w3-flash { position: absolute; inset: 0; z-index: 900; background: #FFFBEF; opacity: 0; pointer-events: none; }
+.w3-skip { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 901; padding: 4px 12px; border-radius: 99px; background: rgba(0, 0, 0, .35); color: #fff; font-size: 13px; pointer-events: none; }
+.w3-fog { position: absolute; left: 0; right: 0; top: 0; height: 48%; z-index: 1; pointer-events: none; background: linear-gradient(#8FCBF5 0%, #CBE7FA 26%, rgba(203, 231, 250, .75) 34%, rgba(203, 231, 250, 0) 100%); }

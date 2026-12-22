@@ -193,6 +193,8 @@
     draw: function () { tone([[1900, 0, .03], [1650, .09, .03], [2000, .18, .03], [1750, .27, .03], [1950, .36, .03], [1700, .45, .03]], 'triangle', .025); }, // 鉛筆沙沙
     ding: function () { tone([[1319, 0, .18]], 'sine', .07); },
     pop: function () { tone([[420, 0, .05], [760, .03, .08]], 'sine', .12); },
+    whoosh: function (up) { tone(up ? [[300, 0, .08], [450, .05, .08], [650, .1, .1], [900, .15, .12]] : [[900, 0, .08], [650, .05, .08], [450, .1, .1], [300, .15, .14]], 'sine', .07); },
+    step: function () { tone([[140, 0, .06]], 'triangle', .09); },
     chime: function () { tone([[1047, 0, .22], [784, .2, .4]], 'triangle', .14); } // 叮咚
   };
   var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
