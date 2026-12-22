@@ -1015,4 +1015,7 @@ html:not(.dev-phone) #mono .mn-sheet { justify-content: center; }
 .t-err, .t-msg { color: #c0392b; min-height: 1.2em; margin: 6px 0 0; font-size: .9em; }
 .t-msg { color: #2f6f4f; }
 .zone-deco { position: absolute; pointer-events: none; }
-html.zhuyin .no-zy, html.zhuyin .no-zy button, html.zhuyin .no-zy input { font-family: var(--font); }
+html.zhuyin .no-zy, html.zhuyin .no-zy text, html.zhuyin .no-zy button, html.zhuyin .no-zy input { font-family: var(--font); }
+/* 幾何題配圖（js/figs.js） */
+.fig { width: min(100%, 420px); height: auto; max-height: 30vh; }
+.r-visual > svg.fig { max-height: 34vh; }
