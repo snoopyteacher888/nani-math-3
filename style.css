@@ -1065,3 +1065,8 @@ html.zhuyin .no-zy, html.zhuyin .no-zy text, html.zhuyin .no-zy button, html.zhu
 .w3-flash { position: absolute; inset: 0; z-index: 900; background: #FFFBEF; opacity: 0; pointer-events: none; }
 .w3-skip { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 901; padding: 4px 12px; border-radius: 99px; background: rgba(0, 0, 0, .35); color: #fff; font-size: 13px; pointer-events: none; }
 .w3-fog { position: absolute; left: 0; right: 0; top: 0; height: 48%; z-index: 1; pointer-events: none; background: linear-gradient(#8FCBF5 0%, #CBE7FA 26%, rgba(203, 231, 250, .75) 34%, rgba(203, 231, 250, 0) 100%); }
+.w3.w3-flat { background: #4E7E38; }
+.w3-flat .w3-fog { display: none; }
+.w3-blur { position: absolute; inset: -30px; background: url(images/park/bg.webp) center / cover; filter: blur(16px) brightness(.8) saturate(.9); }
+.w3:not(.w3-flat) .w3-blur { display: none; }
+.w3-flat .w3-plane { box-shadow: 0 0 40px 20px rgba(0, 0, 0, .25); }

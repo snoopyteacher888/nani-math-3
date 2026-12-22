@@ -239,17 +239,14 @@
    * 底圖平放在 3D 地面上（CSS perspective），設施圖用 JS 算出投影位置，站著（看板）畫在上面。
    * ===================================================== */
   var W3 = null;
-  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
   function lerp(a, b, t) { return a + (b - a) * t; }
-  function lerpPose(A, B, t) { var o = {}; for (var k in A) o[k] = lerp(A[k], B[k], t); return o; }
-  function head(dx, dy) { return -90 - Math.atan2(dy, dx) * 180 / Math.PI; } // 讓前進方向朝畫面上方
-  function near(a, ref) { while (a - ref > 180) a -= 360; while (a - ref < -180) a += 360; return a; }
   function build3d() {
     var box = $('park'), r = box.getBoundingClientRect(), pin = box.firstChild; if (!pin || !r.width) return null;
     var V = { w: r.width, h: r.height, D: Math.max(r.height * .8, 420) };
     var ov = document.createElement('div'); ov.className = 'w3'; ov.setAttribute('aria-hidden', 'true');
     ov.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;perspective:' + V.D + 'px;perspective-origin:50% 50%';
+    var blur = document.createElement('div'); blur.className = 'w3-blur'; ov.appendChild(blur); // 地圖外面：模糊的樂園，不會空空的
     var plane = document.createElement('div'); plane.className = 'w3-plane';
     plane.innerHTML = '<img src="images/park/bg.webp" alt="" draggable="false">'; ov.appendChild(plane);
     var sprites = [];
@@ -280,17 +277,6 @@
     });
     list.sort(function (a, b) { return a.Z - b.Z; }).forEach(function (o, i) { o.el.style.zIndex = 2 + i; });
   }
-  function birdPose(S, cxm, cym) {
-    var box = $('park'), pin = box.firstChild, k = pin.clientWidth / MW;
-    if (cxm === undefined) { cxm = (box.scrollLeft + S.V.w / 2) / k; cym = (box.scrollTop + S.V.h / 2) / k; }
-    return { px: cxm, py: cym, a: 0, th: 0, s: k, cy: S.V.h / 2 };
-  }
-  function walkPose(S, x, y, th) { return { px: x, py: y, a: 64, th: th, s: S.V.w / 300, cy: S.V.h * .82 }; }
-  function closePose(S, zid, th) {
-    var z = byId[zid], bx = boxOf(z, ZONES.indexOf(z));
-    return { px: bx[0] + bx[2] / 2, py: bx[1] + bx[3], a: 56, th: th, s: S.V.h * 1.15 / bx[3], cy: S.V.h * 1.04 };
-  }
-  function faceOf(zid, x, y) { var z = byId[zid], bx = boxOf(z, ZONES.indexOf(z)); return head(bx[0] + bx[2] / 2 - x, bx[1] + bx[3] * .8 - y); }
   function run3d(S, segs, done) { // segs: [{dur, f(t)}]；點一下跳到最後
     var i = 0, t0 = null, over = false;
     function finish() { if (over) return; over = true; cancelAnimationFrame(S.raf); done(); }
@@ -306,60 +292,53 @@
     }
     S.raf = requestAnimationFrame(frame);
   }
+  /* 改版（老師回饋：太快、會暈、壓扁）：不傾斜、不轉向，只做「遠景 → 近景」的推鏡。
+     先拉遠看到整座樂園 → 停一下 → 慢慢推近到那個設施塞滿畫面 → 亮一下開面板。 */
+  function zoomPose(S, tx, ty, s, qx, qy) { // 讓地圖點 (tx,ty) 出現在畫面 (qx,qy)，縮放 s
+    return { px: tx - (qx - S.V.w / 2) / s, py: ty - (qy - S.V.h / 2) / s, a: 0, th: 0, s: s, cy: S.V.h / 2 };
+  }
+  function zoomBetween(S, tx, ty, A, B, t) { // 縮放用對數內插，目標點在畫面上直線移動，看起來等速、不暈
+    var s = Math.exp(lerp(Math.log(A.s), Math.log(B.s), t)), qx = lerp(A.qx, B.qx, t), qy = lerp(A.qy, B.qy, t);
+    draw3d(S, zoomPose(S, tx, ty, s, qx, qy));
+  }
+  function views(S, zid) {
+    var z = byId[zid], bx = boxOf(z, ZONES.indexOf(z)), tx = bx[0] + bx[2] / 2, ty = bx[1] + bx[3] * .6, V = S.V;
+    var box = $('park'), k = box.firstChild.clientWidth / MW;
+    var cur = { s: k, qx: tx * k - box.scrollLeft, qy: ty * k - box.scrollTop };
+    var fs = Math.max(Math.min(V.w / MW, V.h / MH) * .98, Math.max(V.w / MW, V.h / MH) * .55) /* 手機直的畫面不要拉太遠 */, far = { s: fs, qx: V.w / 2 + (tx - MW / 2) * fs, qy: V.h / 2 + (ty - MH / 2) * fs };
+    var near = { s: Math.min(V.w * .95 / bx[2], V.h * .75 / bx[3]), qx: V.w / 2, qy: V.h / 2 };
+    return { tx: tx, ty: ty, cur: cur, far: far, near: near };
+  }
   function walk3d(zid, pts, arrive) {
     if (W3) return true;
     var S = build3d(); if (!S) return false; W3 = S;
-    pts = pts.slice();
-    while (pts.length >= 3) { // 一開始先往回走一小段（走回路口）：直接切過去，鏡頭才不會先轉向後面
-      var ax = pts[1][0] - pts[0][0], ay = pts[1][1] - pts[0][1], bx2 = pts[2][0] - pts[1][0], by2 = pts[2][1] - pts[1][1];
-      if ((ax * bx2 + ay * by2) < 0 && Math.hypot(ax, ay) < 120) pts.splice(1, 1); else break;
-    }
-    var lens = [], total = 0, i;
-    for (i = 1; i < pts.length; i++) { lens.push(Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); total += lens[i - 1]; }
-    function at(d) { // 步道上走了 d 的位置
-      d = clamp(d, 0, total); for (var j = 0; j < lens.length && d > lens[j]; j++) d -= lens[j];
-      if (j >= lens.length) return pts[pts.length - 1].slice();
-      var a = pts[j], b = pts[j + 1], f = lens[j] ? d / lens[j] : 0; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
-    }
-    function dirAt(d) { var a = at(d - 25), b = at(d + 70); return Math.hypot(b[0] - a[0], b[1] - a[1]) > 1 ? head(b[0] - a[0], b[1] - a[1]) : null; }
-    var end = pts[pts.length - 1], face = faceOf(zid, end[0], end[1]);
-    var h0 = dirAt(0); if (h0 === null) h0 = face; h0 = near(h0, 0);
-    var bird = birdPose(S), start = walkPose(S, pts[0][0], pts[0][1], h0), last = h0, stepT = 0;
-    var walkDur = total > 1 ? clamp(.55 + total / 900, .7, 1.4) : .25;
-    var hEnd = h0, segs = [
-      { dur: .4, f: function (t) { draw3d(S, lerpPose(bird, start, ease(t))); } },
-      { dur: walkDur, f: function (t) {
-          var d = total * ease(t), q = at(d), h = dirAt(d); h = h === null ? last : near(h, last); last = lerp(last, h, .25); hEnd = last;
-          var p = walkPose(S, q[0], q[1], last); p.cy += Math.sin(t * walkDur * Math.PI * 2 * 2.6) * S.V.h * .007; draw3d(S, p);
-          if (total > 1 && t * walkDur - stepT > .3) { stepT = t * walkDur; App.SFX.step(); }
-        } },
-      { dur: .45, f: function (t) {
-          var A = walkPose(S, end[0], end[1], hEnd), B = closePose(S, zid, near(face, hEnd)); B.th = lerp(hEnd, near(face, hEnd), 1);
-          A.th = hEnd; draw3d(S, lerpPose(A, B, ease(t))); if (t >= 1 && !S.chimed) { S.chimed = 1; App.SFX.chime(); }
-        } },
-      { dur: .2, f: function (t) { S.flash.style.opacity = t; } }
+    var v = views(S, zid);
+    var segs = [
+      { dur: .7, f: function (t) { zoomBetween(S, v.tx, v.ty, v.cur, v.far, ease(t)); } },   // 拉遠：整座樂園
+      { dur: .35, f: function (t) { zoomBetween(S, v.tx, v.ty, v.far, v.far, 0); } },       // 停一下
+      { dur: 1.9, f: function (t) { zoomBetween(S, v.tx, v.ty, v.far, v.near, ease(t)); if (t >= 1 && !S.chimed) { S.chimed = 1; App.SFX.chime(); } } }, // 慢慢推近
+      { dur: .35, f: function (t) { S.flash.style.opacity = t; } }
     ];
-    App.SFX.whoosh(false);
+    S.ov.classList.add('w3-flat');
     run3d(S, segs, function () {
       S.flash.style.opacity = 1; arrive();
-      S.ov.style.transition = 'opacity .3s'; S.ov.style.pointerEvents = 'none';
+      S.ov.style.transition = 'opacity .4s'; S.ov.style.pointerEvents = 'none';
       requestAnimationFrame(function () { S.ov.style.opacity = 0; });
-      setTimeout(function () { S.ov.remove(); if (W3 === S) W3 = null; }, 350);
+      setTimeout(function () { S.ov.remove(); if (W3 === S) W3 = null; }, 450);
     });
     return true;
   }
   function exit3d(zid, after) {
     if (W3) return false;
-    var st = stopOf(zid), S = build3d(); if (!S) return false; W3 = S;
-    var face = faceOf(zid, st[1], st[2]), from = closePose(S, zid, face), k = $('park').firstChild.clientWidth / MW;
-    var mid = walkPose(S, st[1], st[2], face), to = birdPose(S, st[1], st[2] - 60);
-    S.flash.style.opacity = 1; draw3d(S, from); App.SFX.whoosh(true);
+    var S = build3d(); if (!S) return false; W3 = S; S.ov.classList.add('w3-flat');
+    var v = views(S, zid), k = $('park').firstChild.clientWidth / MW, back = { s: k, qx: S.V.w / 2, qy: S.V.h / 2 };
+    S.flash.style.opacity = 1; zoomBetween(S, v.tx, v.ty, v.near, v.near, 0);
     run3d(S, [
-      { dur: .15, f: function (t) { S.flash.style.opacity = 1 - t; } },
-      { dur: .3, f: function (t) { draw3d(S, lerpPose(from, mid, ease(t))); } },
-      { dur: .4, f: function (t) { var p = lerpPose(mid, to, ease(t)); p.th = lerp(face, 0, ease(t)); draw3d(S, p); } }
+      { dur: .25, f: function (t) { S.flash.style.opacity = 1 - t; } },
+      { dur: 1.1, f: function (t) { zoomBetween(S, v.tx, v.ty, v.near, back, ease(t)); } }
     ], function () {
-      after(); follow(true);
+      var box = $('park'); after();
+      box.scrollLeft = v.tx * k - S.V.w / 2; box.scrollTop = v.ty * k - S.V.h / 2;
       S.ov.remove(); if (W3 === S) W3 = null;
     });
     return true;
