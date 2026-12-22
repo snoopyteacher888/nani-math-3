@@ -308,7 +308,7 @@
     if (ok) {
       Q.combo++;
       var quick = q.kind === 'quiz' ? Math.max(0, 5 - Math.floor((Date.now() - Q.t0) / 1500)) : 0;
-      Q.score += Q.retried ? 5 : 10 + Math.min(Q.combo - 1, 5) * 2 + quick; SFX.good(); $('r-fb').hidden = true;
+      Q.score += Q.retried ? 5 : 10 + Math.min(Q.combo - 1, 5) * 2 + quick; SFX.good(); $('r-fb').hidden = true; App.figReveal($('r-visual'), q.answer);
       hud(); arenaHit(Q.combo >= 3);
       setTimeout(function () { if (Q && Q.phase === 'fb') { Q.frogX = null; next(); } }, Q.hp === 0 ? 1500 : 1000);
     } else {

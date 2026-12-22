@@ -66,37 +66,71 @@
   function boxOf(z, i) { return z.boss ? bossBox(z) : tileBox(LAWNS[slot(i) % LAWNS.length]); }
   function tileBox(l) { var w = Math.max(158, Math.min(252, l[2] * .78)), h = w * .75; return [l[0] - w / 2, l[1] - h * .74, w, h]; }
 
+  /* 一區所有關卡都拿到星星 ＝ 過關 */
+  function zoneDone(z) { var u = unitOf(z), ss = u ? u.stages.filter(function (s) { return s.mode !== 'nine'; }) : []; return ss.length > 0 && ss.every(function (s) { return App.stageStars(s) > 0; }); }
+  function playable(z) { var u = unitOf(z); return !!u && u.stages.some(function (s) { return s.mode !== 'nine'; }); } // 九九乘法每天練，不算「下一關」
+  var lastStars = null; // 上次在地圖上看到的星星（過關回來要放彩帶）
   function renderPark() {
     var box = $('park'); if (!box) return;
-    var t = now(), html = '', order = ZONES.map(function (z, i) { return i; });
+    var t = now(), html = '', order = ZONES.map(function (z, i) { return i; }), dn = 0;
+    var next = ZONES.filter(function (z) { return playable(z) && !zoneDone(z); })[0], nextId = next ? next.id : null;
+    var starsNow = {}, burst = [];
+    ZONES.forEach(function (z) { starsNow[z.id] = zoneStars(z); });
+    if (!App.curZone) {
+      if (lastStars) ZONES.forEach(function (z) { if (starsNow[z.id] > (lastStars[z.id] || 0)) burst.push(z.id); });
+      lastStars = starsNow;
+    }
+    function fx(z) { // 動畫用：落下順序、下一關、過關的星星
+      var c = (z.id === nextId ? ' z-next' : '');
+      return { cls: c, style: '--d:' + (dn++ * .04).toFixed(2) + 's;', spark: zoneDone(z) ? '<span class="zspark" style="--sd:' + (Math.random() * 6).toFixed(1) + 's" aria-hidden="true">✨</span>' : '' };
+    }
     order.sort(function (a, b) { var A = boxOf(ZONES[a], a), B = boxOf(ZONES[b], b); return A[1] + A[3] - B[1] - B[3]; });
     order.forEach(function (i) {
       var z = ZONES[i], bx = boxOf(z, i);
       if (z.boss) {
-        html += '<a class="zone zone-boss" role="button" tabindex="0" data-zone="' + esc(z.id) + '" style="left:' + (bx[0] / MW * 100) + '%;top:' + (bx[1] / MH * 100) + '%;width:' + (bx[2] / MW * 100) + '%;height:' + (bx[3] / MH * 100) + '%">' +
+        var f0 = fx(z);
+        html += '<a class="zone zone-boss' + f0.cls + '" role="button" tabindex="0" data-zone="' + esc(z.id) + '" style="' + f0.style + 'left:' + (bx[0] / MW * 100) + '%;top:' + (bx[1] / MH * 100) + '%;width:' + (bx[2] / MW * 100) + '%;height:' + (bx[3] / MH * 100) + '%">' +
           '<img class="ztile" src="' + bossImg(z) + '" alt="" onerror="' + bossErr(z) + '">' +
-          '<span class="zlabel"><span class="zname">' + esc(z.name) + '</span><span class="zrow"><span class="zstar">⭐ ' + zoneStars(z) + '</span></span></span></a>';
+          f0.spark + '<span class="zlabel"><span class="zname">' + esc(z.name) + '</span><span class="zrow"><span class="zstar">⭐ ' + zoneStars(z) + '</span></span></span></a>';
         return;
       }
       var full = P.fullness(App.store.park, z.id, t), food = P.zone(App.store.park, z.id).food, mood = P.mood(full);
       var badge = mood === 'happy' ? '<span class="zb happy">吃飽了 ♥</span>' : food > 0 ? '<span class="zb food">有 ' + food + ' 份糧食</span>' : '';
-      html += '<a class="zone" role="button" tabindex="0" data-zone="' + esc(z.id) + '" style="left:' + (bx[0] / MW * 100) + '%;top:' + (bx[1] / MH * 100) + '%;width:' + (bx[2] / MW * 100) + '%;height:' + (bx[3] / MH * 100) + '%;--zc:' + COLORS[i % COLORS.length] + '">' +
+      var f1 = fx(z);
+      html += '<a class="zone' + f1.cls + '" role="button" tabindex="0" data-zone="' + esc(z.id) + '" style="' + f1.style + 'left:' + (bx[0] / MW * 100) + '%;top:' + (bx[1] / MH * 100) + '%;width:' + (bx[2] / MW * 100) + '%;height:' + (bx[3] / MH * 100) + '%;--zc:' + COLORS[i % COLORS.length] + '">' +
         '<img class="ztile" src="images/park/t' + z.animal.slice(1) + '.webp" alt="" onload="this.parentNode.classList.add(\'tiled\')" onerror="this.remove()">' +
-        (P.found(App.store.park, z.id) ? imgTag(z, mood, 'zani') : '') + '<span class="zlabel"><span class="zname">' + esc(title(z)) + '</span><span class="zrow"><span class="zstar">⭐ ' + zoneStars(z) + '</span>' + badge + '</span></span></a>';
+        (P.found(App.store.park, z.id) ? imgTag(z, mood, 'zani') : '') + f1.spark + '<span class="zlabel"><span class="zname">' + esc(title(z)) + '</span><span class="zrow"><span class="zstar">⭐ ' + zoneStars(z) + '</span>' + badge + '</span></span></a>';
     });
     /* 沒用到的草地：放裝飾用的設施（不能點），地圖才不會空空的 */
     var spare = []; for (var k = NREG + 1; k <= LAWNS.length; k++) spare.push(k);
     LAWNS.forEach(function (l, li) {
       if (USE.indexOf(li) >= 0 || !spare.length) return;
       var n = spare.shift(), b = tileBox(l);
-      html = '<div class="zone-deco" aria-hidden="true" style="left:' + (b[0] / MW * 100) + '%;top:' + (b[1] / MH * 100) + '%;width:' + (b[2] / MW * 100) + '%;height:' + (b[3] / MH * 100) + '%"><img class="ztile" src="images/park/t' + (n < 10 ? '0' : '') + n + '.webp" alt="" onerror="this.remove()"></div>' + html;
+      html = '<div class="zone-deco" aria-hidden="true" style="--d:' + (li * .04).toFixed(2) + 's;left:' + (b[0] / MW * 100) + '%;top:' + (b[1] / MH * 100) + '%;width:' + (b[2] / MW * 100) + '%;height:' + (b[3] / MH * 100) + '%"><img class="ztile" src="images/park/t' + (n < 10 ? '0' : '') + n + '.webp" alt="" onerror="this.remove()"></div>' + html;
     });
     var first = !box.firstChild, sl = box.scrollLeft, st = box.scrollTop;
-    box.innerHTML = '<div class="park-in"><img class="park-art" src="images/park/bg.webp" alt="" draggable="false">' + html + petsHTML() +
+    box.innerHTML = '<div class="park-in' + (first ? ' enter' : '') + '"><img class="park-art" src="images/park/bg.webp" alt="" draggable="false">' + html + petsHTML() +
       '<div class="walker" id="walker" aria-hidden="true"><div class="wk-flip">' + App.keeperImg(App.keeperOf(), '', 'data-keeper') + '</div></div></div>';
     fit(); placeWalker(); placePets();
     if (first) setTimeout(function () { fit(); box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2; box.scrollTop = (box.scrollHeight - box.clientHeight) / 2; }, 0);
     else { box.scrollLeft = sl; box.scrollTop = st; }
+    if (first) setTimeout(function () { var pin = box.firstChild; if (pin) pin.classList.remove('enter'); }, 1600);
+    if (burst.length) celebrate(burst[0], nextId);
+  }
+  /* 過關回到地圖：剛過關的設施冒星星和彩帶，再把鏡頭慢慢移到下一關 */
+  function celebrate(zid, nextId) {
+    var box = $('park'), el = box.querySelector('[data-zone="' + zid + '"]'); if (!el) return;
+    var cols = ['#E0503A', '#F2C230', '#2F6FB5', '#3E9B5F', '#F08CC0'], h = '<b>⭐</b>';
+    for (var i = 0; i < 14; i++) { var a = i / 14 * Math.PI * 2, r = 6 + Math.random() * 5; h += '<i style="--c:' + cols[i % 5] + ';--x:' + (Math.cos(a) * r).toFixed(1) + 'cqw;--y:' + (Math.sin(a) * r - 2).toFixed(1) + 'cqw;animation-delay:' + (Math.random() * .12).toFixed(2) + 's"></i>'; }
+    var b = document.createElement('span'); b.className = 'zburst'; b.setAttribute('aria-hidden', 'true'); b.innerHTML = h; el.appendChild(b);
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    center(el, calm); App.SFX.chime();
+    setTimeout(function () { if (b.parentNode) b.remove(); var n = nextId && box.querySelector('[data-zone="' + nextId + '"]'); if (n && nextId !== zid) center(n, calm); }, 900);
+  }
+  function center(el, calm) {
+    var box = $('park'), pin = box.firstChild, k = pin.clientWidth / MW, z = byId[el.dataset.zone], i = ZONES.indexOf(z), bx = boxOf(z, i);
+    var x = (bx[0] + bx[2] / 2) * k - box.clientWidth / 2, y = (bx[1] + bx[3] / 2) * k - box.clientHeight / 2;
+    if (box.scrollTo) box.scrollTo({ left: x, top: y, behavior: calm ? 'auto' : 'smooth' }); else { box.scrollLeft = x; box.scrollTop = y; }
   }
   /* 地圖填滿整個畫面：放大到蓋滿 .park（比例不變），多的部分拖曳或滑動看 */
   function fit() {
@@ -224,7 +258,7 @@
   window.addEventListener('pointerup', function () { drag = null; $('park').classList.remove('dragging'); });
   $('park').addEventListener('click', function (e) {
     if (dragged) { dragged = false; return; } // 剛剛是在拖地圖，不算點
-    var a = e.target.closest('[data-zone]'); if (a) { App.SFX.pick(); walkTo(a.dataset.zone); }
+    var a = e.target.closest('[data-zone]'); if (a) { App.SFX.pop(); a.classList.remove('z-tap'); void a.offsetWidth; a.classList.add('z-tap'); setTimeout(function () { a.classList.remove('z-tap'); }, 340); walkTo(a.dataset.zone); }
   });
   $('park').addEventListener('keydown', function (e) {
     var a = e.target.closest('[data-zone]'); if (a && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); walkTo(a.dataset.zone); }

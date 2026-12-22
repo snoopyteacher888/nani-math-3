@@ -165,7 +165,7 @@
     var p = cur(), q = G.q, i = +b.dataset.o, ok = q.options[i] === String(q.answer), boss = G.kind === 'boss';
     document.querySelectorAll('#mn-opts .qa').forEach(function (x, j) { x.disabled = true; if (q.options[j] === String(q.answer)) x.classList.add('right'); else if (j === i) x.classList.add('wrong'); });
     if (ok) {
-      G.right++; p.right++; p.coins += 10; SFX.good(); G.phase = 'right';
+      G.right++; p.right++; p.coins += 10; SFX.good(); G.phase = 'right'; App.figReveal($('mn-visual'), q.answer);
       $('mn-fb').innerHTML = '<p class="fb-ans good">答對了！+10 金幣，' + (boss ? '魔王 −3！' : '魔王 −1！') + '</p>';
       $('mn-fb').hidden = false; App.speak('答對了！');
       setTimeout(function () {

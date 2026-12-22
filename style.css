@@ -1019,3 +1019,39 @@ html.zhuyin .no-zy, html.zhuyin .no-zy text, html.zhuyin .no-zy button, html.zhu
 /* 幾何題配圖（js/figs.js） */
 .fig { width: min(100%, 420px); height: auto; max-height: 30vh; }
 .r-visual > svg.fig { max-height: 34vh; }
+
+/* ===== 幾何配圖動畫（分鏡 A） ===== */
+.fig-anim .dr { animation: figDraw .34s ease-out both; }
+.fig-anim .fd { animation: figFade .3s ease-out both; }
+.fig-anim .lb { animation: figFade .3s ease-out .6s both; }
+.fig-anim .qm { transform-box: fill-box; transform-origin: center; animation: figQ .45s cubic-bezier(.3, 1.6, .5, 1) .9s both; }
+.fig-anim .qm-ok { fill: #2E8B4E; animation: figFlip .45s ease-out both; }
+@keyframes figDraw { 0% { stroke-dasharray: 1; stroke-dashoffset: 1; fill-opacity: 0; } 99% { stroke-dasharray: 1; stroke-dashoffset: 0; fill-opacity: 1; } 100% { stroke-dasharray: none; stroke-dashoffset: 0; fill-opacity: 1; } }
+@keyframes figFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes figQ { 0% { opacity: 0; transform: scale(.3); } 60% { opacity: 1; transform: scale(1.35); filter: drop-shadow(0 0 4px #ffb199); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes figFlip { 0% { transform: scaleX(0); } 60% { transform: scaleX(1.15) scaleY(1.15); } 100% { transform: none; } }
+.fig-anim { animation: figZoom .6s ease-out both; }
+@keyframes figZoom { from { transform: scale(.96); } to { transform: none; } }
+
+/* ===== 樂園設施動畫（分鏡 B） ===== */
+.park-in.enter .zone, .park-in.enter .zone-deco { animation: zDrop .5s cubic-bezier(.3, 1.4, .5, 1) backwards; animation-delay: var(--d, 0s); }
+@keyframes zDrop { from { translate: 0 -40px; opacity: 0; } 60% { opacity: 1; } to { translate: 0 0; } }
+.zone.z-next { animation: zBob 2.4s ease-in-out infinite; }
+.park-in.enter .zone.z-next { animation: zDrop .5s cubic-bezier(.3, 1.4, .5, 1) backwards, zBob 2.4s ease-in-out .9s infinite; animation-delay: var(--d, 0s), .9s; }
+.zone.z-next .ztile { animation: zGlow 2.4s ease-in-out infinite; }
+@keyframes zBob { 50% { translate: 0 -1.1cqw; } }
+@keyframes zGlow { 0%, 100% { filter: drop-shadow(0 0 .3cqw #fff) drop-shadow(0 0 1cqw #ffd84a) drop-shadow(0 0 1.6cqw rgba(255, 200, 40, .8)); } 50% { filter: drop-shadow(0 0 .5cqw #fff) drop-shadow(0 0 1.8cqw #ffd84a) drop-shadow(0 0 3cqw rgba(255, 200, 40, 1)); } }
+.zspark { position: absolute; right: 12%; top: 10%; font-size: 2.2cqw; pointer-events: none; opacity: 0; animation: zSpark 6s ease-in-out infinite; animation-delay: var(--sd, 0s); z-index: 3; }
+@keyframes zSpark { 0%, 86%, 100% { opacity: 0; transform: scale(.4) rotate(0); } 91% { opacity: 1; transform: scale(1.2) rotate(20deg); } 96% { opacity: 0; transform: scale(.8) rotate(40deg); } }
+.zone.z-tap { animation: zTap .32s ease-out; }
+@keyframes zTap { 0% { scale: 1; } 35% { scale: 1.06 .9; } 70% { scale: .97 1.06; } 100% { scale: 1; } }
+.zburst { position: absolute; left: 50%; top: 40%; width: 0; height: 0; pointer-events: none; z-index: 6; }
+.zburst i { position: absolute; left: 0; top: 0; width: 1.6cqw; height: .9cqw; border-radius: 2px; background: var(--c); animation: zConf .9s cubic-bezier(.2, .8, .4, 1) both; }
+.zburst b { position: absolute; left: -2cqw; top: -2cqw; font-size: 4cqw; line-height: 1; animation: zStar .9s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes zConf { from { transform: translate(0, 0) rotate(0); opacity: 1; } to { transform: translate(var(--x), var(--y)) rotate(540deg); opacity: 0; } }
+@keyframes zStar { 0% { transform: scale(0); opacity: 0; } 40% { transform: scale(1.4); opacity: 1; } 80% { opacity: 1; } 100% { transform: scale(1) translateY(-3cqw); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fig-anim, .fig-anim *, .park-in .zone, .park-in .zone-deco, .zone .ztile, .zspark, .zburst { animation: none !important; }
+  .zspark, .zburst { display: none; }
+}

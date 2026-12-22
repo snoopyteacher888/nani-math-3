@@ -447,11 +447,25 @@
     [/底面(半徑|直徑) (\d+) 公分、高 (\d+) 公分的圓柱/, function (m) { return cylinder(m[2], m[3], m[1]); }]
   ];
 
+  /* 動畫（分鏡 A）：線條一筆一筆畫出來 → 已知數字淡入 → 紅色 ? 彈一下 */
+  function animate(svg) {
+    var n = (svg.match(/<(line|circle|polygon|path|ellipse|rect)\b/g) || []).length || 1, i = 0;
+    svg = svg.replace(/<(line|circle|polygon|path|ellipse|rect)\b([^>]*?)(\/?)>/g, function (all, tag, attrs, close) {
+      if (attrs.indexOf('d="M0 0 L8 4') >= 0) return all; // 箭頭記號不動
+      var d = (i++ / n * .3).toFixed(2);
+      if (/stroke-dasharray|stroke-width="0"/.test(attrs)) return '<' + tag + ' class="fd" style="animation-delay:' + (+d + .25).toFixed(2) + 's"' + attrs + close + '>';
+      return '<' + tag + ' pathLength="1" class="dr" style="animation-delay:' + d + 's"' + attrs + close + '>';
+    });
+    return svg.replace(/<text\b([^>]*)>([^<]*)<\/text>/g, function (all, attrs, body) {
+      var qm = body.indexOf('?') >= 0 && attrs.indexOf('fill="' + RED + '"') >= 0;
+      return '<text class="' + (qm ? 'qm' : 'lb') + '"' + attrs + '>' + body + '</text>';
+    }).replace('<svg class="fig no-zy"', '<svg class="fig no-zy fig-anim"');
+  }
   function attach(q) {
     if (!q || q.visual || q.svg || q.card || !q.text) return q;
     for (var i = 0; i < RULES.length; i++) {
       var m = RULES[i][0].exec(q.text);
-      if (m) { try { var v = RULES[i][1](m, q.text); if (v) q.visual = v; } catch (e) { /* 畫不出來就不放圖 */ } break; }
+      if (m) { try { var v = RULES[i][1](m, q.text); if (v) q.visual = animate(v); } catch (e) { /* 畫不出來就不放圖 */ } break; }
     }
     return q;
   }

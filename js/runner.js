@@ -215,7 +215,7 @@
     if (ok) {
       G.combo++;
       var pts = G.inTwin ? 5 : 10 + Math.min(G.combo - 1, 5) * 2;
-      G.coins += pts; SFX.good();
+      G.coins += pts; SFX.good(); App.figReveal($('q-visual'), q.answer);
       burst(laneCX(G.laneX), charY() - 30, 30, true);
       G.floats.push({ x: laneCX(G.laneX), y: charY() - 60, t: 0, text: (G.inTwin ? '訂正成功 +' : '答對 +') + pts });
       setTimeout(function () { hide('ov-q'); if (App.scratch) App.scratch.close(); afterQuestion(); }, 700);

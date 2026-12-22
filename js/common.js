@@ -189,8 +189,28 @@
     good: function () { tone([[784, 0, .12], [1047, .1, .25]], 'triangle', .2); },
     bad: function () { tone([[220, 0, .25], [165, .15, .35]], 'sawtooth', .08); },
     tick: function () { tone([[1200, 0, .04]], 'square', .05); },
-    win: function () { tone([[523, 0, .15], [659, .15, .15], [784, .3, .15], [1047, .45, .4]], 'triangle', .2); }
+    win: function () { tone([[523, 0, .15], [659, .15, .15], [784, .3, .15], [1047, .45, .4]], 'triangle', .2); },
+    draw: function () { tone([[1900, 0, .03], [1650, .09, .03], [2000, .18, .03], [1750, .27, .03], [1950, .36, .03], [1700, .45, .03]], 'triangle', .025); }, // 鉛筆沙沙
+    ding: function () { tone([[1319, 0, .18]], 'sine', .07); },
+    pop: function () { tone([[420, 0, .05], [760, .03, .08]], 'sine', .12); },
+    chime: function () { tone([[1047, 0, .22], [784, .2, .4]], 'triangle', .14); } // 叮咚
   };
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* 幾何配圖出現：沙沙聲 → 0.9 秒「叮」（同一張圖只響一次） */
+  if (window.MutationObserver) new MutationObserver(function (list) {
+    for (var i = 0; i < list.length; i++) for (var j = 0; j < list[i].addedNodes.length; j++) {
+      var n = list[i].addedNodes[j], f = n.nodeType === 1 && (n.classList.contains('fig-anim') ? n : n.querySelector && n.querySelector('.fig-anim'));
+      if (f && !f._snd) { f._snd = 1; if (!calm) SFX.draw(); if (f.querySelector('.qm')) setTimeout(function () { if (f.isConnected) SFX.ding(); }, 900); return; }
+    }
+  }).observe(document.body, { childList: true, subtree: true });
+  /* 答對了：圖上的紅色 ? 翻面變成答案（綠色） */
+  function figReveal(box, ans) {
+    if (!box) return; var a = String(ans === undefined || ans === null ? '' : ans).replace(/<[^>]*>/g, '');
+    box.querySelectorAll('.fig-anim .qm').forEach(function (t) {
+      if (a && a.length <= 8) t.textContent = t.textContent.replace('?', a).replace(/\s+$/, '');
+      t.setAttribute('fill', '#2E8B4E'); t.classList.remove('qm'); t.classList.add('qm-ok');
+    });
+  }
 
   /* =====================================================
    * 地圖
@@ -350,7 +370,7 @@
   window.App = {
     vgrid: vgrid, sayBtn: sayBtn, fmt: fmt, plain: plain, countdown: countdown, setDevice: setDevice, device: 'web',
     GRADE: GRADE, SEM: SEM, openSem: openSem, WKEY: WKEY, UNITS: UNITS, STAGES: STAGES, store: store, save: save, saveResult: saveResult,
-    $: $, esc: esc, petImg: petImg, starsHTML: starsHTML, show: show, hide: hide, speak: speak, SFX: SFX,
+    $: $, esc: esc, petImg: petImg, starsHTML: starsHTML, show: show, hide: hide, speak: speak, SFX: SFX, figReveal: figReveal,
     showScreen: showScreen, toMap: toMap, speakThen: speakThen, pause: pause, showEnd: showEnd, renderMap: renderMap, cardHTML: cardHTML, stageStars: stageStars,
     KEEPERS: KEEPERS, keeperOf: keeperOf, setKeeper: setKeeper, keeperImg: keeperImg, syncKeeper: syncKeeper,
     modes: {}
