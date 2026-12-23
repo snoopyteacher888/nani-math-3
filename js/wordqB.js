@@ -271,7 +271,7 @@
   function ok(p) {
     var toks = p.sents.join('').match(/\d+(?:\.\d+)?(?:\/\d+)?/g) || [];
     var three = p.steps.every(function (st) { return st.opts.length === 3; });
-    return three && p.use.every(function (v) { return toks.indexOf(v) >= 0; }) && toks.every(function (t) { return p.use.indexOf(t) >= 0 || ['12', '1', '3.14'].indexOf(t) >= 0; });
+    return three && !root.MathQ.wordClash(p) && p.use.every(function (v) { return toks.indexOf(v) >= 0; }) && toks.every(function (t) { return p.use.indexOf(t) >= 0 || ['12', '1', '3.14'].indexOf(t) >= 0; });
   }
   [A, B, C, D].forEach(function (G, i) {
     Object.keys(G).forEach(function (k) {

@@ -21,8 +21,8 @@
 
   var ov = document.createElement('div');
   ov.className = 'overlay no-zy'; ov.id = 'ov-teacher'; ov.hidden = true;
-  ov.innerHTML = '<div class="dialog set-dlg teacher-dlg" role="dialog" aria-labelledby="t-title">' +
-    '<h2 id="t-title">🔒 老師設定</h2>' +
+  ov.innerHTML = '<div class="dialog set-dlg teacher-dlg" role="dialog" aria-labelledby="tc-title">' +
+    '<h2 id="tc-title">🔒 老師設定</h2>' +
     '<form id="t-login"><p>請輸入老師密碼</p><input id="t-pin" type="password" inputmode="numeric" autocomplete="off" aria-label="老師密碼"><p class="t-err" id="t-err"></p>' +
     '<div class="t-row"><button type="button" class="t-cancel">取消</button><button type="submit" class="big-btn">確定</button></div></form>' +
     '<div id="t-panel" hidden>' +
@@ -30,16 +30,15 @@
     '<label class="t-opt"><input type="radio" name="t-sem" value="auto"> 照日期自動（2～7 月下學期，其他上學期）<span id="t-auto"></span></label>' +
     '<label class="t-opt"><input type="radio" name="t-sem" value="1"> 只開上學期</label>' +
     '<label class="t-opt"><input type="radio" name="t-sem" value="2"> 只開下學期</label>' +
-    '<h3>改老師密碼</h3><div class="t-row"><input id="t-new" type="password" inputmode="numeric" autocomplete="off" placeholder="新密碼（4 位以上）" aria-label="新密碼"><button type="button" id="t-save-pin">改密碼</button></div><p class="t-msg" id="t-msg"></p>' +
+    '<h3>改老師密碼</h3><div class="t-row"><input id="t-new" type="password" inputmode="numeric" autocomplete="off" placeholder="新密碼（4 位以上）" aria-label="新密碼"><button type="button" id="t-save-pin">改密碼</button></div><p class="t-msg" id="tc-msg"></p>' +
     '<div class="t-row"><button type="button" class="big-btn" id="t-done">好了</button></div></div></div>';
   document.body.appendChild(ov);
   var $ = function (id) { return document.getElementById(id); };
 
   function show() {
-    ov.hidden = false; $('t-err').textContent = ''; $('t-msg').textContent = ''; $('t-pin').value = '';
-    var ok = false; try { ok = sessionStorage.getItem('sedu:teacherOk') === '1'; } catch (e) {}
-    $('t-login').hidden = ok; $('t-panel').hidden = !ok;
-    if (ok) fill(); else setTimeout(function () { $('t-pin').focus(); }, 50);
+    ov.hidden = false; $('t-err').textContent = ''; $('tc-msg').textContent = ''; $('t-pin').value = '';
+    $('t-login').hidden = false; $('t-panel').hidden = true; // 每次打開都要輸入密碼（學生共用裝置）
+    setTimeout(function () { $('t-pin').focus(); }, 50);
   }
   function hide() { ov.hidden = true; }
   function fill() {
@@ -53,14 +52,13 @@
   $('t-login').onsubmit = function (e) {
     e.preventDefault();
     if ($('t-pin').value === pin()) {
-      try { sessionStorage.setItem('sedu:teacherOk', '1'); } catch (err) {}
       $('t-login').hidden = true; $('t-panel').hidden = false; fill();
     } else { $('t-err').textContent = '密碼不對'; $('t-pin').value = ''; }
   };
   $('t-save-pin').onclick = function () {
     var v = $('t-new').value.trim();
-    if (!/^\d{4,}$/.test(v)) { $('t-msg').textContent = '請輸入 4 位以上的數字'; return; }
-    set(KEY_PIN, v); $('t-new').value = ''; $('t-msg').textContent = '密碼已更改 ✔（這台裝置）';
+    if (!/^\d{4,}$/.test(v)) { $('tc-msg').textContent = '請輸入 4 位以上的數字'; return; }
+    set(KEY_PIN, v); $('t-new').value = ''; $('tc-msg').textContent = '密碼已更改 ✔（這台裝置）';
   };
   $('t-done').onclick = function () {
     var r = ov.querySelector('input[name="t-sem"]:checked'), v = r ? r.value : 'auto';

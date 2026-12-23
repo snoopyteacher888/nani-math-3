@@ -8,7 +8,7 @@
  */
 (function (root) {
   'use strict';
-  var INK = '#2B2A28', RED = '#E0503A', BLUE = '#2F6FB5', FILL = '#FFF3E2', FILL2 = '#DCEBFA', GREEN = '#3E9B5F', SOFT = '#F6C9A0';
+  var INK = '#2B2A28', RED = '#E0503A', BLUE = '#2F6FB5', FILL = '#FFF3E2', FILL2 = '#DCEBFA', GREEN = '#3E9B5F';
   function r1(v) { return Math.round(v * 10) / 10; }
   function S(w, h, label) { return '<svg class="fig no-zy" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + label + '">'; }
   function T(x, y, s, o) {
@@ -211,9 +211,8 @@
     if (o.below) s += T(x + W / 2, y + H + 26, o.below, { s: 17 });
     return s + '</svg>';
   }
-  function U(u, v) { return v === '?' ? '?' : v + ' ' + u; }
   function enlarge(l, w, k) {
-    var s = S(330, 230, '放大圖'), u = 18, a = fit(l, w, 60, 60), A = [a[0], a[1]], B = [a[0] * k, a[1] * k];
+    var s = S(330, 230, '放大圖'), a = fit(l, w, 60, 60), A = [a[0], a[1]], B = [a[0] * k, a[1] * k];
     var sc = Math.min(1, 200 / Math.max(B[0], B[1])); B = [B[0] * sc, B[1] * sc];
     s += R(20, 200 - A[1], A[0], A[1], { f: FILL2 }) + T(20 + A[0] / 2, 214, l + ' 公分', { s: 15 }) + T(14, 200 - A[1] / 2, w, { s: 15, a: 'end' });
     s += R(130, 200 - B[1], B[0], B[1], { f: '#FFE1B8' }) + T(130 + B[0] / 2, 200 - B[1] / 2, k + ' 倍', { s: 18 }) + T(130 + B[0] / 2, 214, '周長 ?', { s: 16 });
@@ -478,5 +477,4 @@
       });
     });
   });
-  MQ.figs = { attach: attach, RULES: RULES };
 })(typeof window !== 'undefined' ? window : globalThis);

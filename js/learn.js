@@ -9,13 +9,14 @@
 (function () {
   'use strict';
 
-  var App = window.App, $ = App.$, esc = App.esc, fmt = App.fmt;
+  var App = window.App, esc = App.esc, fmt = App.fmt;
   function sayOf(html) { return App.plain(html).replace(/(\d+)又(\d+)\/(\d+)/g, '$1又$3分之$2').replace(/(\d+)\/(\d+)/g, '$2分之$1').replace(/(\d+):(\d+)/g, '$1比$2').replace(/%/g, '趴').replace(/×/g, '乘以').replace(/÷/g, '除以').replace(/＋/g, '加').replace(/－/g, '減').replace(/＝/g, '等於').replace(/□/g, '方框'); }
 
   /* ---------- 1. 讀完題目才能作答 ---------- */
   App.readLock = function (bar, getBtns, text) {
     var len = App.plain(text || '').replace(/\s/g, '').length, sec = Math.max(2, Math.min(5, len / 4.5)); // 老師要求：最長 5 秒
-    var st = { until: Date.now() + sec * 1000, open: false, openedAt: 0, timer: null };
+    if (bar._lock) clearTimeout(bar._lock.timer); // 上一題的倒數不要影響這一題
+    var st = { open: false, openedAt: 0, timer: null };
     function set(locked) { getBtns().forEach(function (b) { b.classList.toggle('locked', locked); }); }
     function open() {
       if (st.open) return; st.open = true; st.openedAt = Date.now(); clearTimeout(st.timer);
@@ -73,7 +74,7 @@
     var kq = key(q.text), best = null, bs = -1;
     for (var i = 0; i < 120; i++) {
       var c = gen();
-      if ((c.kind || 'run') !== (q.kind || 'run') || c.text === q.text || c.answer === q.answer) continue;
+      if ((c.kind || 'run') !== (q.kind || 'run') || c.answer === q.answer) continue;
       var s = sim(kq, key(c.text));
       if (s > bs) { bs = s; best = c; }
       if (s > .92) break;

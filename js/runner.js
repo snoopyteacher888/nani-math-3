@@ -12,8 +12,7 @@
 (function () {
   'use strict';
 
-  var App = window.App, store = App.store, save = App.save, $ = App.$, esc = App.esc,
-      speak = App.speak, SFX = App.SFX, show = App.show, hide = App.hide, STAGES = App.STAGES;
+  var App = window.App, store = App.store, save = App.save, $ = App.$, esc = App.esc, SFX = App.SFX, show = App.show, hide = App.hide, STAGES = App.STAGES;
   var ROUND = 10;                 // 一局撞 10 個障礙物＝答 10 題
   var BANK = 150;                 // 題庫：開始時先出這麼多題（不重複），再從選的難度裡隨機挑 10 題
   /* 速度大家都一樣（老師要求）；選的是題目難度。f：跑多快、obs：障礙物多寡、fence：幾秒沒撞到就放柵欄 */
@@ -53,7 +52,7 @@
     });
   }
   $('help-run').onclick = function () {
-    if (!G || G.phase !== 'run') return;
+    if (!G || G.phase !== 'run' || G.done) return;
     G.phase = 'paused';
     App.replay({ title: '📖 遊戲說明', slides: slides(), onClose: function () {
       if (!G) return; G.phase = 'count'; lastT = 0; App.countdown(function () { if (G) G.phase = 'run'; }, true);
@@ -101,7 +100,6 @@
     list.sort(function (a, b) { return Math.abs((a.lv || 2) - level) - Math.abs((b.lv || 2) - level); }); // 一樣接近的保持亂數順序
     return list.slice(0, ROUND);
   }
-  App.pickTen = pickTen; // 測試用
 
   function renderHud() {
     $('score').textContent = G.coins;
@@ -185,9 +183,10 @@
   }
   function openQuestion(twin) {
     if (App.scratch) App.scratch.clear();
-    G.phase = 'question'; G.q = twin || G.bank[G.answered]; G.inTwin = !!twin;
-    var q = G.q;
-    $('q-text').innerHTML = (twin ? '<span class="twin-tag">換數字，再試一次</span><br>' : q.again ? '🔁 ' : '') + App.fmt(q.text);
+    var q = twin || G.bank[G.answered];
+    if (!q) { afterQuestion(); return; } // 題庫出完了：直接跑到終點
+    G.phase = 'question'; G.q = q; G.inTwin = !!twin;
+    $('q-text').innerHTML = (twin ? '<span class="twin-tag">換數字，再試一次</span><br>' : '') + App.fmt(q.text);
     $('q-big').hidden = !q.big; $('q-big').textContent = q.big || '';
     var vis = $('q-visual'); vis.hidden = !q.visual; vis.innerHTML = q.visual || '';
     $('q-opts').classList.toggle('zh', q.cls === 'zh');
@@ -230,13 +229,12 @@
 
   /* 答錯：一步一步看解法 → 換數字再做一題（最多兩次），答對才算訂正 */
   function showExplain() {
-    var q = G.q, more = G.twins < 2;
+    var q = G.q, tw = G.twins < 2 ? App.twinOf(q, G.stage.gen) : null;
     $('ex-title').textContent = G.tooFast ? '先把題目讀完喔！' : '差一點！我們一步一步來看';
     $('ex-q').innerHTML = App.fmt(q.text) + (q.big ? '　' + esc(q.big) : '');
     show('ov-explain');
-    App.stepper($('ex-steps'), App.solSteps(q), more ? '看懂了，換一題同類的試試看 ▶' : '我懂了，繼續跑 ▶', function () {
+    App.stepper($('ex-steps'), App.solSteps(q), tw ? '看懂了，換一題同類的試試看 ▶' : '我懂了，繼續跑 ▶', function () {
       hide('ov-explain');
-      var tw = more ? App.twinOf(q, G.stage.gen) : null;
       if (tw) { G.twins++; openQuestion(tw); } else afterQuestion();
     });
   }
@@ -246,7 +244,10 @@
     var nb = 1 + .07 * Math.min(G.answered, ROUND);  // 越跑越快：答完 10 題大約 1.7 倍
     if (G.answered % 3 === 0 && G.answered < ROUND) G.floats.push({ x: W / 2, y: H * .45, t: 0, text: '加速！' });
     G.boost = nb;
-    if (G.answered >= ROUND) { G.finishing = true; G.finishRow = G.rows + 3; }
+    if (G.answered >= G.bank.length && !G.finishing) { // 題目答完了：場上剩下的障礙物、柵欄收掉，直接衝向終點
+      G.finishing = true; G.finishRow = G.rows + 3;
+      G.objs = G.objs.filter(function (o) { return o.hit || (o.type !== 'obs' && o.type !== 'fence'); });
+    }
     renderHud();
     G.phase = 'count';
     App.countdown(function () { if (G) G.phase = 'run'; }, true);
@@ -273,10 +274,9 @@
   }
 
   /* ---------- 暫停 ---------- */
-  var pausedPhase = null;
   function pause() {
-    if (!G || G.phase !== 'run') return;
-    pausedPhase = G.phase; G.phase = 'paused';
+    if (!G || G.phase !== 'run' || G.done) return; // done：已經衝過終點，等結算
+    G.phase = 'paused';
     var id = G.stage.id, sp = G.level;
     App.pause({
       resume: function () { G.phase = 'count'; lastT = 0; App.countdown(function () { if (G) G.phase = 'run'; }, true); },
@@ -322,12 +322,12 @@
     G.dist += v * dt; G.rowAcc += v * dt;
     while (G.rowAcc >= rowGap()) { G.rowAcc -= rowGap(); spawnRow(); }
 
-    var cx = laneCX(G.laneX), cy = charY(), lw = laneW();
+    var cx = laneCX(G.laneX), cy = charY(), lw = laneW(), g = G;
     G.objs.forEach(function (o) {
       o.y += v * dt; o.t += dt;
       if (o.hit) return;
       var ox = laneCX(o.lane), near = Math.abs(ox - cx) < lw * .45 && Math.abs(o.y - cy) < lw * .38;
-      if (o.type === 'finish' && o.y >= cy) { o.hit = true; burst(cx, cy - 40, 40, true); SFX.win(); setTimeout(finish, 600); return; }
+      if (o.type === 'finish' && o.y >= cy) { o.hit = true; g.done = true; burst(cx, cy - 40, 40, true); SFX.win(); setTimeout(function () { if (G === g) finish(); }, 600); return; }
       if (o.type === 'fence' && o.y >= cy - lw * .3 && G.phase === 'run') { o.hit = true; G.fenceOnField = false; hitObstacle(cx, cy); return; }
       if (!near) return;
       if (o.type === 'coin') { o.hit = true; G.coins++; SFX.key(); sparkle(ox, o.y); renderHud(); }
@@ -370,7 +370,6 @@
       if (o.type === 'coin') coin(x, o.y, lw * .17, o.t);
       else if (o.type === 'obs') obstacle(x, o.y, lw * .3, o.kind, o.hit);
       else if (o.type === 'fence') fence(roadL, o.y, roadW, o.hit);
-      else if (o.type === 'q') qbox(x, o.y, lw * .3, o.t);
       else if (o.type === 'finish') finishLine(roadL, o.y, roadW);
     });
 
@@ -444,17 +443,6 @@
       ctx.fillStyle = r ? '#2B2A28' : '#fff';
       for (var s2 = x + 6; s2 < x + w - 12; s2 += 26) { ctx.beginPath(); ctx.moveTo(s2, yy + 13); ctx.lineTo(s2 + 10, yy); ctx.lineTo(s2 + 18, yy); ctx.lineTo(s2 + 8, yy + 13); ctx.closePath(); ctx.fill(); }
     }
-    ctx.restore();
-  }
-  function qbox(x, y, s, t) {
-    var bob = Math.sin(t * 4) * 4, glow = .5 + Math.sin(t * 6) * .3;
-    ctx.save(); ctx.translate(x, y + bob);
-    ctx.fillStyle = 'rgba(255,215,64,' + glow * .5 + ')'; ctx.beginPath(); ctx.arc(0, 0, s * 1.5, 0, 7); ctx.fill();
-    ctx.fillStyle = '#F2B705'; roundRect(-s, -s, s * 2, s * 2, s * .35); ctx.fill();
-    ctx.fillStyle = '#2A63A8'; roundRect(-s * .82, -s * .82, s * 1.64, s * 1.64, s * .28); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = '700 ' + Math.round(s * 1.4) + 'px ' + BASE_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('Q', 0, s * .06);
-    ctx.fillStyle = '#FFF2A8'; star(s * .95, -s * .95, s * .28); ctx.fill();
     ctx.restore();
   }
   function finishLine(x, y, w) {

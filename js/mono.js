@@ -54,14 +54,13 @@
   App.modes.mono = { open: open };
 
   /* 玩家：一個人玩用自己選的飼養員；兩人競賽固定 🔴 貝貝（女生，1 號）、🔵 樂樂（男生，2 號） */
-  function newPlayer(who, k) { return { who: who, k: k, pos: 0, coins: 0, laps: 0, dmg: 0, right: 0, wrong: 0, challenge: false }; }
+  function newPlayer(who, k) { return { who: who, k: k, pos: 0, coins: 0, laps: 0, dmg: 0, right: 0, wrong: 0 }; }
   function start(s, vs) {
     var members = s.members, makers = {};
     members.forEach(function (u) { makers[u.id] = MQ.questionMaker(u); });
     var ps = vs ? [newPlayer('girl', 0), newPlayer('boy', 1)] : [newPlayer(App.keeperOf(), 0)];
     G = { stage: s, vs: !!vs, members: members, makers: makers, cells: cellsFor(members), players: ps, turn: 0, maxHp: vs ? HP_VS : HP, hp: vs ? HP_VS : HP, owned: {},
-      asked: 0, right: 0, wrong: 0, wrongList: [], phase: 'wait', q: null };
-    G.mode = vs ? 'vs' : 'solo';
+      right: 0, wrong: 0, wrongList: [], phase: 'wait', q: null };
     $('mn-title').textContent = s.name + (vs ? '・雙人' : '');
     $('mono').classList.toggle('vs', !!vs);
     showBoard(); drawBoard(); hud(); turnStart();
@@ -146,11 +145,11 @@
     G.phase = 'ask'; G.kind = kind;
     var p = cur(), q = G.makers[u.id] && G.makers[u.id]();
     if (!q) { var other = G.members.filter(function (m) { return G.makers[m.id]; })[0]; q = G.makers[other.id](); }
-    G.q = q; G.asked++;
+    G.q = q;
     $('mn-dice').disabled = true; $('mn-dice').classList.remove('ready');
     $('mn-turn').innerHTML = G.vs ? tag(p) + ' 答題' : ''; $('mn-turn').hidden = !G.vs;
     $('mn-unit').textContent = (kind === 'boss' ? '👾 魔王挑戰題・' : '') + q.unit.name;
-    $('mn-text').innerHTML = fmt(q.text);
+    $('mn-text').innerHTML = fmt(q.text) + (q.big ? '<span class="mn-big">' + esc(q.big) + '</span>' : '');
     $('mn-visual').innerHTML = q.visual || ''; $('mn-visual').hidden = !q.visual;
     $('mn-opts').innerHTML = q.options.map(function (o, i) { return '<button class="qa' + (q.cls === 'zh' ? ' zh' : '') + '" type="button" data-o="' + i + '">' + fmt(o) + '</button>'; }).join('');
     $('mn-fb').hidden = true; $('mn-fb').innerHTML = '';
@@ -205,7 +204,7 @@
     var n = 1 + Math.floor(Math.random() * 4), t = 0, die = $('mn-die');
     self.classList.add('rolling');
     var spin = setInterval(function () { die.dataset.face = 1 + Math.floor(Math.random() * 4); SFX.tick(); if (++t >= 8) {
-      clearInterval(spin); self.classList.remove('rolling'); die.dataset.face = n;
+      clearInterval(spin); if (!G) return; self.classList.remove('rolling'); die.dataset.face = n;
       msg(tag(cur()) + '擲出 <b>' + n + '</b> 點！'); App.speak('擲出' + n + '點');
       setTimeout(function () { walk(n, land); }, 450);
     } }, 90);
@@ -284,8 +283,8 @@
       title = winner ? (winner.k ? '🔵 ' : '🔴 ') + App.KEEPERS[winner.who].name + '贏了！' : '平手！兩個人一樣厲害！';
       scoreHTML = G.players.map(function (p) { return '<span class="mn-res p' + p.k + '">' + App.KEEPERS[p.who].name + '：打魔王 <b>' + p.dmg + '</b>・答對 ' + p.right + ' / ' + (p.right + p.wrong) + '・金幣 ' + p.coins + '</span>'; }).join('');
     } else scoreHTML = '答對 <b>' + G.right + '</b> / ' + tot + ' 題・金幣 <b>' + A.coins + '</b>・蓋了 <b>' + Object.keys(G.owned).length + '</b> 座設施';
-    var rv = G.wrongList.filter(function (q) { var k = q.review || q.text; if (seen[k]) return false; seen[k] = 1; return true; });
-    rv = rv.length ? '<h3>這次答錯的題目</h3><ul>' + rv.map(function (q) { return '<li>' + fmt(q.review || q.text) + ' → <b>' + fmt(String(q.answer)) + '</b></li>'; }).join('') + '</ul>' : '';
+    var rv = G.wrongList.filter(function (q) { var k = (q.review || q.text) + (q.big || ''); if (seen[k]) return false; seen[k] = 1; return true; });
+    rv = rv.length ? '<h3>這次答錯的題目</h3><ul>' + rv.map(function (q) { return '<li>' + fmt(q.review || q.text) + (q.big ? '　' + esc(q.big) : '') + ' → <b>' + fmt(String(q.answer)) + '</b></li>'; }).join('') + '</ul>' : '';
     App.showEnd({
       stars: stars, title: title, scoreHTML: scoreHTML, isRecord: r.isRecord,
       bestText: '這關最高紀錄：' + r.rec.best + ' 分', reviewHTML: rv,
@@ -298,7 +297,7 @@
     if (!G || G.phase === 'end') return;
     var s = G.stage;
     var vs = G.vs;
-    App.pause({ resume: function () {}, restart: function () { App.countdown(function () { start(s, vs); }); }, quit: function () { G = null; } });
+    App.pause({ resume: function () {}, restart: function () { G = null; App.countdown(function () { start(s, vs); }); }, quit: function () { G = null; } });
   }
   /* ---------- 答題模式的手寫計算區 ---------- */
   var pad = (function () {

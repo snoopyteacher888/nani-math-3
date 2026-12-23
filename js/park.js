@@ -445,10 +445,7 @@
   $('ov-book').addEventListener('click', function (e) { if (e.target === this) $('book-close').click(); });
 
   App.renderPark = renderPark;
-  App.openBook = openBook;
   App.openZone = openZone;
-  App.walkTo = walkTo;
-  App.parkFit = fit;
   App.curZone = null;
   renderPark();
 

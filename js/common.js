@@ -251,7 +251,7 @@
     if (!b) return;
     var s = STAGES[b.dataset.stage]; if (!s) return;
     hide('ov-zone');
-    gate(s, function () { App.modes[s.mode].open(s); });
+    App.modes[s.mode].open(s);
   });
   /* ---------- 注音：全站改用注音字型，新出現的文字自動標上正確的破音字讀音 ---------- */
   var zyObserver = null;
@@ -273,6 +273,7 @@
     walk(document.body);
     zyObserver = new MutationObserver(function (list) {
       list.forEach(function (m) {
+        if (m.target.nodeType === 3 ? m.target.parentElement && m.target.parentElement.closest('.no-zy') : m.target.closest('.no-zy')) return;
         if (m.type === 'characterData') walk(m.target);
         else Array.prototype.forEach.call(m.addedNodes, walk);
       });
@@ -303,20 +304,17 @@
     if (App.curZone && App.openZone) App.openZone(App.curZone); // 從哪一區進去，就回到那一區
   }
 
-  /* 玩之前先做一題應用題（js/word.js）；還沒載入就直接玩 */
-  function gate(s, cb) { if (s && App.gate) App.gate(s, cb); else cb(); }
-
   /* ---------- 通用對話框 ---------- */
   var pauseCb = null;
   function pause(o) { pauseCb = o; show('ov-pause'); } // { resume, restart }
   $('pause-resume').onclick = function () { hide('ov-pause'); if (pauseCb) pauseCb.resume(); };
-  $('pause-restart').onclick = function () { hide('ov-pause'); if (pauseCb) gate(App.curStage, pauseCb.restart); };
+  $('pause-restart').onclick = function () { hide('ov-pause'); if (pauseCb) pauseCb.restart(); };
   $('pause-quit').onclick = function () { hide('ov-pause'); if (pauseCb && pauseCb.quit) pauseCb.quit(); toMap(); };
 
   /* ---------- 倒數 3、2、1 ----------（fast：答完題繼續跑時用，快一點） */
   var countTimer = null;
   function countdown(cb, fast) {
-    var el = $('ov-count'), num = $('count-num'), n = 3, gap = fast ? 450 : 800;
+    var num = $('count-num'), n = 3, gap = fast ? 450 : 800;
     clearTimeout(countTimer);
     show('ov-count');
     function step() {
@@ -331,6 +329,7 @@
 
   var againCb = null;
   function showEnd(o) { // { stars, title, scoreHTML, isRecord, bestText, reviewHTML, again, say }
+    hide('ov-pause');
     $('end-stars').innerHTML = starsHTML(o.stars);
     $('end-title').textContent = o.title;
     var lf = App.lastFood, fz = lf && lf.got && !lf.boss ? window.ParkCore.zones(UNITS).filter(function (z) { return z.id === lf.zone; })[0] : null;
@@ -347,7 +346,7 @@
     if (o.stars > 0) SFX.win();
     speak(o.say || o.title);
   }
-  $('end-again').onclick = function () { hide('ov-end'); if (againCb) gate(App.curStage, againCb); };
+  $('end-again').onclick = function () { hide('ov-end'); if (againCb) againCb(); };
   $('end-map').onclick = function () { hide('ov-end'); toMap(); };
 
   /* ---------- 直式（可以點的格子） ----------
@@ -368,11 +367,11 @@
   }
 
   window.App = {
-    vgrid: vgrid, sayBtn: sayBtn, fmt: fmt, plain: plain, countdown: countdown, setDevice: setDevice, device: 'web',
+    vgrid: vgrid, sayBtn: sayBtn, fmt: fmt, plain: plain, countdown: countdown, device: 'web',
     GRADE: GRADE, SEM: SEM, openSem: openSem, WKEY: WKEY, UNITS: UNITS, STAGES: STAGES, store: store, save: save, saveResult: saveResult,
     $: $, esc: esc, petImg: petImg, starsHTML: starsHTML, show: show, hide: hide, speak: speak, SFX: SFX, figReveal: figReveal,
-    showScreen: showScreen, toMap: toMap, speakThen: speakThen, pause: pause, showEnd: showEnd, renderMap: renderMap, cardHTML: cardHTML, stageStars: stageStars,
-    KEEPERS: KEEPERS, keeperOf: keeperOf, setKeeper: setKeeper, keeperImg: keeperImg, syncKeeper: syncKeeper,
+    showScreen: showScreen, toMap: toMap, speakThen: speakThen, pause: pause, showEnd: showEnd, cardHTML: cardHTML, stageStars: stageStars,
+    KEEPERS: KEEPERS, keeperOf: keeperOf, keeperImg: keeperImg,
     modes: {}
   };
   if (GRADE !== '3' || SEM === '2') {

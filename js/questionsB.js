@@ -61,7 +61,6 @@
     });
     return s + '</svg>';
   }
-  function mix(list) { return function () { return pick(list)(); }; }
 
   /* =====================================================
    * 三下（南一）
@@ -101,7 +100,7 @@
   }
   function unitCalc(big, small) {
     return function () {
-      var t = R(0, 2), B1 = R(1, 8), B2 = R(1, 5), s1, s2, tot, ans, w;
+      var t = R(0, 2), B1 = R(1, 8), B2 = R(1, 5), s1, s2, tot, ans;
       function S(v) { return Math.floor(v / 1000) + ' ' + big + ' ' + v % 1000 + ' ' + small; }
       if (t === 0) { s1 = R(100, 500); s2 = R(100, 999 - s1); tot = (B1 + B2) * 1000 + s1 + s2; ans = S(tot);
         return RQ(B1 + ' ' + big + ' ' + s1 + ' ' + small + ' ＋ ' + B2 + ' ' + big + ' ' + s2 + ' ' + small + ' ＝ ？', ans, [S(tot - 1000), (B1 + B2) + ' ' + big + ' ' + (s1 + s2 + 1) + ' ' + small], big + '和' + big + '加、' + small + '和' + small + '加。', B1 + ' ＋ ' + B2 + ' ＝ ' + (B1 + B2) + ' ' + big + '，' + s1 + ' ＋ ' + s2 + ' ＝ ' + (s1 + s2) + ' ' + small + '，答案是 <b>' + ans + '</b>', 1); }
@@ -408,9 +407,9 @@
     var t = R(0, 3);
     if (t === 0) { var k = R(2, 9999), U = pick(BIGU), s = String(k) + '0'.repeat(U[1]);
       return RQ(k + U[0] + '寫成數字有幾個 0？', U[1] + (String(k).match(/0/g) || []).length + ' 個', [U[1] - 4 + (String(k).match(/0/g) || []).length + ' 個', U[1] + 4 + ' 個', (String(k).match(/0/g) || []).length + 4 + ' 個'].filter(function (x) { return !/^-/.test(x); }), '1 億有 8 個 0，1 兆有 12 個 0。', k + U[0] + ' ＝ ' + s + '，有 <b>' + (U[1] + (String(k).match(/0/g) || []).length) + ' 個</b> 0', 1); }
-    if (t === 1) { var digits = String(R(1, 9)) + String(R(100000000, 999999999)), pos = R(0, 3), names = ['千億', '百億', '十億', '億'];
+    if (t === 1) { var digits = String(R(100000, 999999)) + String(R(100000, 999999)), pos = R(0, 3), names = ['千億', '百億', '十億', '億'];
       return RQ(digits + ' 的' + names[pos] + '位是多少？', digits[pos], [digits[pos + 1] === digits[pos] ? String((+digits[pos] + 2) % 10) : digits[pos + 1], digits[pos + 4] === digits[pos] ? String((+digits[pos] + 3) % 10) : digits[pos + 4]], '從個位往左數：個、十、百、千、萬、十萬、百萬、千萬、億、十億、百億、千億。', digits + ' 的' + names[pos] + '位是 <b>' + digits[pos] + '</b>', 1); }
-    if (t === 2) { var a = R(1, 9), b = R(1, 9); return RQ(a + ' 個百億和 ' + b + ' 個千萬合起來是多少？', a + '0' + b + '0000000', [a + b + '000000000', a + '00' + b + '0000000', a + '0' + b + '00000000'], '百億位寫 ' + a + '，千萬位寫 ' + b + '，其他位數補 0。', '<b>' + a + '0' + b + '0000000</b>', 2); }
+    if (t === 2) { var a = R(1, 9), b = R(1, 9); return RQ(a + ' 個百億和 ' + b + ' 個千萬合起來是多少？', a + '00' + b + '0000000', [a + '0' + b + '0000000', a + '00' + b + '00000000', a + '0' + b + '00000000'], '百億位寫 ' + a + '，千萬位寫 ' + b + '，其他位數補 0。', '<b>' + a + '00' + b + '0000000</b>', 2); }
     var x = R(1, 9), y = R(2, 99); if (y === x * 10) y++;
     var X = x + ' 億', Y = y + ' 個千萬', big = x * 10 > y ? X : Y;
     return RQ(X + '和 ' + Y + '，哪一個比較大？', big, [big === X ? Y : X, '一樣大'], '10 個千萬 ＝ 1 億。', x + ' 億 ＝ ' + x * 10 + ' 個千萬，' + x * 10 + (x * 10 > y ? ' ＞ ' : ' ＜ ') + y + '，<b>' + big + '</b> 比較大', 3);
@@ -425,7 +424,7 @@
     return FQ(frac(a, b) + ' × ' + frac(c, d) + ' ＝ ？（約成最簡分數）', [{ label: '', ans: N / g }, { label: '', ans: D / g }], frac(N / g, D / g), '分子乘分子、分母乘分母，再約分。', frac(a, b) + ' × ' + frac(c, d) + ' ＝ ' + frac(N, D) + (g > 1 ? ' ＝ ' + frac(N / g, D / g) : '') + '，答案是 <b>' + frac(N / g, D / g) + '</b>', { layout: 'frac' });
   }
   function genFracMul5Run() {
-    var t = R(0, 2), b = R(3, 9), a = R(1, b - 1), k = R(2, 9);
+    var t = R(0, 2), b = R(3, 9), a = R(1, b - 1);
     if (t === 0) { var x = b * R(2, 8); return RQ('1 盒有 ' + x + ' 個，' + frac(a, b) + ' 盒有幾個？', x * a / b + ' 個', [x * a + ' 個', x / b + ' 個', x + a + ' 個'], frac(a, b) + ' 盒：平分成 ' + b + ' 份，拿 ' + a + ' 份。', x + ' × ' + frac(a, b) + ' ＝ ' + x + ' ÷ ' + b + ' × ' + a + ' ＝ <b>' + x * a / b + ' 個</b>', 1); }
     if (t === 1) { var lt = R(2, 9), less = Math.random() < .5, f = less ? frac(a, b) : (b + a) + '/' + b;
       return RQ(lt + ' × ' + f + ' 的積，比 ' + lt + ' 大還是小？', less ? '比較小' : '比較大', [less ? '比較大' : '比較小', '一樣大'], '乘以比 1 小的數，積變小；乘以比 1 大的數，積變大。', f + (less ? ' 比 1 小，積<b>比較小</b>' : ' 比 1 大，積<b>比較大</b>'), 2); }
@@ -529,6 +528,7 @@
     var t = R(0, 3), a, b, c;
     if (t === 0) { c = R(2, 4); a = R(51, 99); b = R(11, Math.floor((a - 1) / c)); return RQ(dv(a, 1) + ' － ' + dv(b, 1) + ' × ' + c + ' ＝ ？', dv(a - b * c, 1), [dv((a - b) * c, 1), dv(a - b * c + 10, 1), dv(a + b * c, 1)], '先乘除後加減。', dv(b, 1) + ' × ' + c + ' ＝ ' + dv(b * c, 1) + '，' + dv(a, 1) + ' － ' + dv(b * c, 1) + ' ＝ <b>' + dv(a - b * c, 1) + '</b>', 1); }
     if (t === 1) { var d = R(3, 9), x = R(1, d - 1), y = R(1, d - 1), k = R(2, 5);
+      if (y === 2 && k === 2) k = 3; // y ＋ k 和 y × k 一樣大，錯的選項會變成對的
       return RQ(frac(x, d) + ' ＋ ' + frac(y, d) + ' × ' + k + ' ＝ ？', mixed(x + y * k, d) === sfrac(x + y * k, d) ? sfrac(x + y * k, d) : mixed(x + y * k, d), [mixed((x + y) * k, d), sfrac(x + y + k, d), mixed(x + y * k + 1, d)], '先乘再加。', frac(y, d) + ' × ' + k + ' ＝ ' + frac(y * k, d) + '，再加 ' + frac(x, d) + ' ＝ ' + frac(x + y * k, d) + '，答案是 <b>' + (mixed(x + y * k, d)) + '</b>', 2); }
     if (t === 2) { a = R(2, 9); b = pick([2, 4, 5, 8]); var q = a * 10 / b; if (q !== Math.round(q * 100) / 100) return genMix6();
       return RQ(a + ' ÷ ' + dv(b, 1) + ' ＝ ？', dstr(a / (b / 10)), [dstr(a * b / 10), dstr(a / b), dstr(a / (b / 10) + 1)], '除以小數：除數和被除數一起 × 10。', a + ' ÷ ' + dv(b, 1) + ' ＝ ' + a * 10 + ' ÷ ' + b + ' ＝ <b>' + dstr(a / (b / 10)) + '</b>', 2); }

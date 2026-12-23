@@ -13,6 +13,7 @@
   var App = window.App, $ = App.$, esc = App.esc, speak = App.speak, SFX = App.SFX, len = window.MathQ.len;
   var START = 120; // 2 分鐘（老師說 60 秒太少）
   var T = null; // 這一局的狀態
+  var raf = 0;
 
   var IMG = 'images/tutorial/';
   function slides(s) {
@@ -53,7 +54,7 @@
     $('t-title').textContent = s.id + ' ' + s.name;
     next();
     T.last = performance.now();
-    requestAnimationFrame(loop);
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   }
 
   function next() {
@@ -171,12 +172,18 @@
       if (T.digits[i] !== '' || want !== '') T.res[i] = T.digits[i] === want ? 'ok' : 'bad';
     }
     if (v === p.ans) {
+      for (i in T.res) T.res[i] = 'ok'; // 前面多打的 0 不算錯
       T.count++; T.combo++; T.left += T.stage.bonus; T.phase = 'good';
       SFX.good();
       $('t-msg').className = 't-msg good';
       $('t-msg').textContent = '答對了！ ＋' + T.stage.bonus + ' 秒' + (T.combo >= 3 ? '　🔥 連對 ' + T.combo : '');
       render();
-      setTimeout(function () { if (T && T.phase === 'good') { T.res = null; next(); } }, 700);
+      var g = T;
+      setTimeout(function go() {
+        if (T !== g) return;
+        if (T.phase === 'paused') { setTimeout(go, 200); return; } // 暫停、看說明：回來再換下一題
+        if (T.phase === 'good') { T.res = null; next(); }
+      }, 700);
     } else {
       T.combo = 0; T.phase = 'wrong';
       T.wrongList.push(p); T.retry.push({ p: p, due: T.n + 2 });
@@ -195,7 +202,7 @@
   /* ---------- 計時 ---------- */
   function loop(now) {
     if (!T || $('timed').hidden) return;
-    requestAnimationFrame(loop);
+    raf = requestAnimationFrame(loop);
     var dt = Math.min((now - T.last) / 1000, .1); T.last = now;
     if (T.phase !== 'play') return; // 看答案、暫停時不計時
     T.left -= dt;

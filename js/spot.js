@@ -102,7 +102,7 @@
   $('s-next').onclick = function () { next(); };
   $('s-say').onclick = function () { if (S && S.p) speak(S.kid + '算的' + S.p.say + '，答案寫' + S.p.shown + '。算對了嗎？算對了，就按算對了；算錯了，就點錯的那一位數字。'); };
   document.addEventListener('keydown', function (e) {
-    if (!S || $('spot').hidden || !$('ov-pause').hidden || !$('ov-end').hidden) return;
+    if (!S || $('spot').hidden || !$('ov-pause').hidden || !$('ov-end').hidden || !$('ov-tut').hidden) return;
     if (S.phase === 'done' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); next(); }
     else if (e.key === 'Escape') pause();
   });

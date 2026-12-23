@@ -13,7 +13,7 @@
   var App = window.App, $ = App.$, store = App.store;
   store.seenTut = store.seenTut || {};
 
-  var cur = null; // { slides, i, heard:{}, gate, kind:'intro'|'replay', onClose, token }
+  var cur = null; // { slides, i, heard:{}, kind:'intro'|'replay', onClose, token }
 
   function narrate(text, done) {
     var token = cur.token = (cur.token || 0) + 1, finished = false, t0 = Date.now();
@@ -34,39 +34,28 @@
     var img = $('tut-img');
     img.src = s.img; img.alt = s.text;
     $('tut-text').textContent = s.text;
-    $('tut-page').textContent = (cur.i + 1) + ' / ' + cur.slides.length;
     var st = $('tut-stage'); st.className = 'tut-stage' + (dir ? (dir > 0 ? ' in-r' : ' in-l') : '');
     $('tut-dots').innerHTML = cur.slides.map(function (x, k) { return '<span class="' + (k === cur.i ? 'on' : cur.heard[k] ? 'done' : '') + '"></span>'; }).join('');
     $('tut-prev').disabled = cur.i === 0;
-    updateNext();
+    $('tut-next').hidden = last; // 不用等念完就能往下（有些學生會自己讀字）
     if (!cur.heard[cur.i]) {
       var i = cur.i;
       narrate(s.say || s.text, function () { cur.heard[i] = true; if (cur.i === i) render(0); });
     }
     if (last) allDone(); // 翻到最後一頁就可以開始
   }
-  function canNext() { return true; } // 老師：有些學生會自己讀字，不用等念完就能往下
-  function updateNext() {
-    var last = cur.i === cur.slides.length - 1;
-    $('tut-next').hidden = last;
-    $('tut-next').disabled = !canNext();
-    $('tut-wait').style.visibility = 'hidden';
-  }
   function go(d) {
     if (!cur) return;
     var n = cur.i + d;
     if (n < 0 || n >= cur.slides.length) return;
-    if (d > 0 && !canNext()) { nudge(); return; }
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     cur.i = n; App.SFX.pick(); render(d);
   }
-  function nudge() { var w = $('tut-wait'); w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake'); }
 
   function allDone() {
     if (cur.kind === 'intro') {
       store.seenTut[cur.mode] = true; App.save();
       $('tut-start').hidden = false;
-
     }
   }
 
@@ -86,10 +75,9 @@
   });
 
   function open(o, kind) {
-    cur = { title: o.title, slides: o.slides, i: 0, heard: {}, gate: true, kind: kind, mode: o.mode, onClose: o.onClose, token: 0 };
+    cur = { title: o.title, slides: o.slides, i: 0, heard: {}, kind: kind, mode: o.mode, onClose: o.onClose, token: 0 };
     $('tut-learn').hidden = false; $('tut-menu').hidden = true;
     $('tut-start').hidden = kind !== 'intro' || !store.seenTut[o.mode];
-    $('tut-done').hidden = true;
     $('tut-resume').hidden = kind !== 'replay'; // 遊戲中再看一次：隨時可以回去玩
     $('tut-back').hidden = kind !== 'intro';
     App.show('ov-tut');
@@ -112,7 +100,7 @@
     $('tut-menu-desc').textContent = o.desc || '';
     $('tut-menu-img').src = o.slides[0].img;
     $('tut-learn').hidden = true; $('tut-menu').hidden = false;
-    $('tut-start').hidden = false; $('tut-done').hidden = true; $('tut-resume').hidden = true; $('tut-back').hidden = false;
+    $('tut-start').hidden = false; $('tut-resume').hidden = true; $('tut-back').hidden = false;
     $('tut-again').onclick = function () { open(o, 'intro'); };
     App.show('ov-tut');
     App.speak(o.title + '。' + (o.desc || ''));

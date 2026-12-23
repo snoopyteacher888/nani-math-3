@@ -82,7 +82,6 @@
   }
   var tear = '<path d="M8.5 14.2q-.9 1.6 0 2.2t0-2.2z" fill="' + B + '"/>';
   var tears = '<path d="M8.6 13.6v5M15.4 13.6v5" stroke="' + B + '" stroke-width="1.4" stroke-linecap="round"/>';
-  var EMO = { skin: Y, blush: false, hair: 'none' };
   function emo(e, m, x) { return face({ skin: '#FFD966', blush: e === 'happy' || e === 'heart', eyes: e, mouth: m, extra: x || '' }); }
   var PEOPLE = {
     '👩‍🏫': face({ hair: 'long', hc: '#3E2A1E', extra: '<rect x="7.5" y="11.3" width="3.8" height="2.6" rx="1.1" fill="none" stroke="' + K + '" stroke-width=".8"/><rect x="12.7" y="11.3" width="3.8" height="2.6" rx="1.1" fill="none" stroke="' + K + '" stroke-width=".8"/>' }),

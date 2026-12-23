@@ -14,16 +14,11 @@
 
   var App = window.App, $ = App.$, esc = App.esc, fmt = App.fmt, SFX = App.SFX, speak = App.speak;
   var BANK = (window.MathQ.WORD || {})[App.WKEY || App.GRADE] || {};
-  var SKIP = /[?&]noword\b/.test(location.search);
   var W = null;
 
   function sayText(s) { return String(s).replace(/(\d+)\/(\d+)/g, '$2分之$1').replace(/□/g, '方框').replace(/×/g, '乘以').replace(/÷/g, '除以').replace(/＋/g, '加').replace(/－/g, '減').replace(/(\d+):(\d+)/g, '$1比$2'); }
   function val(x) { x = String(x); if (x.indexOf('/') > 0) { var p = x.split('/'); return +p[0] / +p[1]; } return parseFloat(x); }
   function same(a, b) { return Math.abs(a - b) < 1e-6; }
-
-  /* ---------- 入口：App.gate(關卡, 做完要做的事) ---------- */
-  /* 以前玩每個關卡前都要先做一題應用題；現在拿掉了，改成每個單元有一關「應用題」（mode: 'word'） */
-  App.gate = function (s, cb) { App.curStage = s; cb(); };
 
   /* ---------- 應用題關卡：連做 S.n 題，看錯幾次給星星，糧食更多（common.js saveResult 的 food） ---------- */
   var S = null;
@@ -35,7 +30,7 @@
   }
   function nextProblem() {
     S.k++;
-    W = { id: Date.now() + Math.random(), p: S.gen(), cb: afterOne, prev: 'map', phase: 'ask', op: 0, tries: 0, vals: ['', ''], cur: 0, work: [], missed: false };
+    W = { p: S.gen(), phase: 'ask', op: 0, tries: 0, vals: ['', ''], cur: 0, work: [], missed: false };
     App.showScreen('word');
     App.scratch.clear(); $('w-fb').hidden = true;
     render();
@@ -71,7 +66,6 @@
       return '<span class="' + cls + '" data-s="' + i + '">' + tokenize(s) + '</span>';
     }).join('');
     $('w-text').className = 'w-text phase-' + W.phase;
-    markNums();
     $('w-work').innerHTML = W.work && W.work.length ? '<span class="w-work-h">算法</span>' + W.work.map(function (w, i) { return '<span class="w-line">' + (W.work.length > 1 ? (i + 1) + '. ' : '') + fmt(w) + '</span>'; }).join('') : '';
     $('w-prog').textContent = (S ? '第 ' + S.k + ' 題／共 ' + S.n + ' 題・' : '') + (W.phase === 'done' ? '完成了！' : '第 ' + stepNo() + ' 步／共 ' + totalSteps() + ' 步');
     var pr = prompt();
@@ -86,7 +80,6 @@
     if (W.phase === 'ans') return '算出答案。可以按右上角的 ✏️ 打開計算紙。';
     return '';
   }
-  function markNums() {} // 數字在題目裡用藍色粗體標出來，方便找
   function renderArea() {
     var a = $('w-area'), p = W.p;
     $('w-keypad').hidden = W.phase !== 'ans';
@@ -110,6 +103,8 @@
   function next(phase) { W.phase = phase; W.tries = 0; render(); }
   function good(msg) { SFX.good(); fb(msg, 'good'); }
   function bad(msg) { SFX.bad(); W.tries++; W.missed = true; if (S) S.miss++; fb(msg, 'bad'); render(); speak(sayText(msg)); }
+
+  function remind(msg) { SFX.key(); fb(msg, 'bad'); speak(msg); } // 忘了填：只提醒，不算答錯
 
   /* ---------- 第 1 步：問的是哪一句 ---------- */
   $('w-text').addEventListener('click', function (e) {
@@ -143,13 +138,13 @@
     if (k === 'del') { W.vals[W.cur] = W.vals[W.cur].slice(0, -1); SFX.key(); }
     else if (k === 'ok') return check();
     else if (k === '.') { if (W.vals[W.cur].indexOf('.') < 0 && !frac) W.vals[W.cur] += W.vals[W.cur] ? '.' : '0.'; SFX.key(); }
-    else if (W.vals[W.cur].length < 8) { W.vals[W.cur] += k; SFX.key(); if (frac && W.cur === 0) { /* 分子填好可以點分母 */ } }
+    else if (W.vals[W.cur].length < 8) { W.vals[W.cur] += k; SFX.key(); }
     renderArea();
   }
   function check() {
     var p = W.p, frac = String(p.ans).indexOf('/') > 0, got;
-    if (frac) { if (W.vals[0] === '' || W.vals[1] === '' || +W.vals[1] === 0) { bad('分子和分母都要填喔。'); return; } got = +W.vals[0] / +W.vals[1]; }
-    else { if (W.vals[0] === '') { bad('先填答案喔。'); return; } got = parseFloat(W.vals[0]); }
+    if (frac) { if (W.vals[0] === '' || W.vals[1] === '' || +W.vals[1] === 0) { remind(W.vals[1] !== '' && +W.vals[1] === 0 ? '分母不可以是 0 喔。' : '分子和分母都要填喔。'); return; } got = +W.vals[0] / +W.vals[1]; }
+    else { if (W.vals[0] === '') { remind('先填答案喔。'); return; } got = parseFloat(W.vals[0]); }
     if (same(got, val(p.ans))) { SFX.win(); W.phase = 'done'; fb('答對了！太棒了！', 'good'); render(); speak('答對了！' + sayText(p.explain)); return; }
     if (W.tries >= 1) { SFX.bad(); W.missed = true; if (S) S.miss++; W.phase = 'done'; fb('答案是 ' + p.ans + (p.unit ? ' ' + p.unit : '') + '。看看下面怎麼算，下次一定可以！', 'bad'); render(); speak(sayText('答案是' + p.ans + p.unit + '。' + p.explain)); return; }
     bad('還不對，再算一次。可以用計算紙列直式喔。');
@@ -158,13 +153,14 @@
   document.addEventListener('keydown', function (e) {
     if (!W || $('word').hidden || !$('scratch').hidden) return;
     if (W.phase === 'ans') {
-      if (/^[0-9]$/.test(e.key)) key(e.key); else if (e.key === '.') key('.'); else if (e.key === 'Backspace') key('del'); else if (e.key === 'Enter') key('ok');
+      if (/^[0-9]$/.test(e.key)) key(e.key); else if (e.key === '.') key('.'); else if (e.key === 'Backspace') key('del'); else if (e.key === 'Enter') { e.preventDefault(); key('ok'); }
       else if (e.key === 'Tab' && String(W.p.ans).indexOf('/') > 0) { e.preventDefault(); W.cur = 1 - W.cur; renderArea(); }
-    } else if (W.phase === 'done' && e.key === 'Enter') finish();
+    } else if (W.phase === 'done' && e.key === 'Enter') { e.preventDefault(); finish(); }
   });
   function finish() {
+    if (!W) return;
     var w = W; W = null; App.scratch.close(); App.scratch.clear(); $('w-fb').hidden = true;
-    w.cb(w);
+    afterOne(w);
   }
   $('w-say').onclick = function () { if (W) speak(allSay()); };
   $('w-back').onclick = function () { W = null; S = null; App.scratch.close(); App.toMap(); };

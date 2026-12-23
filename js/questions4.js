@@ -19,7 +19,6 @@
     return shuffle(out);
   }
   function svgOpen(w, h, label, cls) { return '<svg class="' + (cls || 'shapes') + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + label + '">'; }
-  function lv(gen, fn) { return function () { var q = gen(); q.lv = typeof fn === 'function' ? fn(q) : fn; return q; }; }
   function mix(list) { return function () { return pick(list)(); }; }
   function sayFrac(s) { return String(s).replace(/(\d+)又(\d+)\/(\d+)/g, '$1又$3分之$2').replace(/(\d+)\/(\d+)/g, '$2分之$1'); }
 
@@ -357,7 +356,7 @@
    * ===================================================== */
   function genEquation() {
     var t = R(0, 5), a, b, c, text, ans, ws, val, lvl, say;
-    var item = pick([['枝', '鉛筆'], ['本', '筆記本'], ['個', '麵包'], ['盒', '牛奶']]), it = item[0] + item[1];
+    var item = pick([['枝', '鉛筆'], ['本', '筆記本'], ['個', '麵包'], ['盒', '牛奶']]);
     if (t === 0) { a = R(2, 6); b = R(12, 35); c = pick([100, 200, 500]); if (a * b >= c) return genEquation();
       text = '買 ' + a + ' ' + item[0] + ' ' + b + ' 元的' + item[1] + '，付 ' + c + ' 元，找回多少元？'; ans = c + ' － ' + a + ' × ' + b; ws = ['(' + c + ' － ' + a + ') × ' + b, c + ' － ' + a + ' ＋ ' + b, a + ' × ' + b + ' － ' + c]; val = c - a * b; lvl = 1; }
     else if (t === 1) { a = R(6, 12); b = R(3, 8); c = R(2, 9);
@@ -457,7 +456,6 @@
     return { text: text, say: sayFrac(text), answer: String(ans), options: opts(ans, wrongs.concat(typeof ans === 'number' ? [ans + 10, ans * 2] : [])), review: text, hint: hint, explain: '<p class="ex-line">' + ex + '</p>' };
   }
   function harder(base, hard) { return function () { if (Math.random() < .4) { var h = hard(); h.lv = 3; return h; } var q = base(); if (q.lv === 3) q.lv = 2; return q; }; }
-  var ZD = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
   function hard4_1() { // 一億以內的數
     var t = R(0, 2);
     if (t === 0) { var w = R(2, 9) * 10000000, d = pick([1, 10, 100, 1000, 10000]), dn = { 1: '1', 10: '10', 100: '100', 1000: '1千', 10000: '1萬' }[d];
@@ -554,5 +552,4 @@
   ];
 
   root.MathQ.G4 = G4;
-  root.MathQ._g4 = { zhBig: zhBig, protractor: protractor };
 })(typeof window !== 'undefined' ? window : globalThis);

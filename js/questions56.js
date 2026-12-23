@@ -74,15 +74,6 @@
   }
 
   /* 2 倍數與因數 */
-  function genMultipleSort() {
-    var n = R(3, 15), yes = Math.random() < .5, m;
-    if (yes) m = n * R(2, 12); else { do { m = R(n + 1, n * 12); } while (m % n === 0); }
-    var ans = yes ? '是 ' + n + ' 的倍數' : '不是 ' + n + ' 的倍數';
-    return { kind: 'sort', text: m + ' 是不是 ' + n + ' 的倍數？', say: m + '是不是' + n + '的倍數？', card: '<span class="card-num">' + m + '</span>',
-      bins: ['是 ' + n + ' 的倍數', '不是 ' + n + ' 的倍數'], answer: ans, review: m + ' 和 ' + n,
-      hint: '用除的：' + m + ' ÷ ' + n + ' 剛好除盡（沒有餘數），' + m + ' 就是 ' + n + ' 的倍數。',
-      explain: '<p class="ex-line">' + m + ' ÷ ' + n + ' ＝ ' + Math.floor(m / n) + (m % n ? ' … ' + m % n + '，有餘數，<b>不是</b>倍數。' : '，剛好除盡，<b>是</b>倍數。') + '</p>' };
-  }
   function genFactorOrMultiple() {
     var a = R(2, 12), b = R(2, 12), c = a * b;
     if (Math.random() < .55) {
@@ -206,7 +197,7 @@
 
   /* 6 整數四則運算 */
   function genOrderOps() {
-    var t = R(0, 3), a, b, c, d, expr, ans, steps, wrong;
+    var t = R(0, 3), a, b, c, d, expr, ans, steps;
     if (t === 0) { b = R(2, 20); c = R(2, 9); a = R(b * c + 1, b * c + 80); d = R(1, 30); ans = a - b * c + d; expr = a + ' － ' + b + ' × ' + c + ' ＋ ' + d; steps = b + ' × ' + c + ' ＝ ' + b * c + '，' + a + ' － ' + b * c + ' ＋ ' + d + ' ＝ ' + ans; }
     else if (t === 1) { c = R(2, 9); b = c * R(1, 3); a = R(2, 20); var q = a * b; d = R(1, 50); ans = q / c + d; expr = a + ' × ' + b + ' ÷ ' + c + ' ＋ ' + d; steps = a + ' × ' + b + ' ＝ ' + q + '，' + q + ' ÷ ' + c + ' ＝ ' + q / c + '，再 ＋ ' + d + ' ＝ ' + ans; }
     else if (t === 2) { b = R(2, 9); a = b * R(2, 40); c = R(2, 30); d = R(2, 9); ans = a / b + c * d; expr = a + ' ÷ ' + b + ' ＋ ' + c + ' × ' + d; steps = a + ' ÷ ' + b + ' ＝ ' + a / b + '，' + c + ' × ' + d + ' ＝ ' + c * d + '，' + a / b + ' ＋ ' + c * d + ' ＝ ' + ans; }
@@ -300,14 +291,6 @@
    * 六上
    * ===================================================== */
   function isPrime(n) { if (n < 2) return false; for (var i = 2; i * i <= n; i++) if (n % i === 0) return false; return true; }
-  function genPrimeSort() {
-    var n = pick([1, 2, 2, 9, 15, 21, 27, 33, 39, 49, 51, 57, 91, R(3, 60), R(3, 60), R(3, 60)]);
-    var ans = n === 1 ? '都不是' : isPrime(n) ? '質數' : '合數', fs = [];
-    for (var i = 1; i <= n; i++) if (n % i === 0) fs.push(i);
-    return { kind: 'sort', text: n + ' 是質數還是合數？', say: n + '是質數還是合數？', card: '<span class="card-num">' + n + '</span>', bins: ['質數', '合數', '都不是'], answer: ans, review: String(n),
-      hint: '質數：因數只有 1 和自己（2 是質數！）。合數：還有別的因數。1 不是質數也不是合數。',
-      explain: '<p class="ex-line">' + n + ' 的因數：' + fs.join('、') + '，是<b>' + ans + '</b>。</p>' };
-  }
   /* 2-1 倍數因數打地鼠：倍數 → 因數 → 倍數 */
   function mulFacWaves() {
     var ks = [3, 4, 6, 7, 8, 9].sort(function () { return Math.random() - .5; }), MR = root.MathQ.moleRule;
@@ -633,9 +616,12 @@
       hint: '把後面的 ' + m + ' 看成 ' + m + ' × 1，再用分配律。', explain: '<p class="ex-line">' + m + ' ×（' + (plus ? '99 ＋ 1' : '101 － 1') + '）＝ ' + m + ' × 100 ＝ <b>' + ans2 + '</b></p>' };
   }
   function genAvg() {
-    var n = R(3, 4), avg = R(20, 150), vals = [], s = 0;
-    for (var i = 0; i < n - 1; i++) { var v = avg + R(-15, 15); vals.push(v); s += v; }
-    vals.push(avg * n - s);
+    var n = R(3, 4), avg = R(20, 150), vals, s;
+    do { // 最後一個數由平均反推，太小（可能變負數）就重出
+      vals = []; s = 0;
+      for (var i = 0; i < n - 1; i++) { var v = avg + R(-15, 15); vals.push(v); s += v; }
+      vals.push(avg * n - s);
+    } while (vals[n - 1] < 5);
     var sum = avg * n;
     return { text: vals.join('、') + ' 這 ' + n + ' 個數的平均是多少？', say: vals.join('、') + '，這' + n + '個數的平均是多少？', answer: String(avg), options: opts(avg, [sum, avg + 5, Math.round(sum / (n + 1))]),
       hint: '平均＝全部加起來 ÷ 個數。', explain: '<p class="ex-line">（' + vals.join(' ＋ ') + '）÷ ' + n + ' ＝ ' + sum + ' ÷ ' + n + ' ＝ <b>' + avg + '</b></p>' };
@@ -705,7 +691,7 @@
     if (t === 2) { var dd = pick([4, 6, 8, 12]), nn = R(1, dd - 1);
       if (gcd(nn, dd) !== 1) return hard5_10();
       var deg = 360 / dd * nn;
-      return HQ('圓心角 ' + deg + ' 度的扇形，是幾分之幾圓？', nn + '/' + dd, [deg + '/360', nn + '/' + (dd * 2), (dd - nn) + '/' + dd], '幾分之幾圓 ＝ 圓心角 ÷ 360，再約成最簡分數。', deg + '/360 ＝ ' + nn + '/' + dd); }
+      return HQ('圓心角 ' + deg + ' 度的扇形，是幾分之幾圓？', nn + '/' + dd, [sfrac(deg, 180), nn + '/' + (dd * 2), (dd - nn) + '/' + dd], '幾分之幾圓 ＝ 圓心角 ÷ 360，再約成最簡分數。', deg + '/360 ＝ ' + nn + '/' + dd); }
     var A = pick([4, 6, 8, 12]), B = pick([3, 4, 6, 8]);
     return HQ('1/' + A + ' 圓和 1/' + B + ' 圓的兩塊扇形拼在一起，合起來的圓心角是幾度？', 360 / A + 360 / B, [360 / (A + B) === Math.round(360 / (A + B)) ? 360 / (A + B) : 360 / A, 360 / A * 360 / B > 999 ? 360 / B : 360 / A * 360 / B, 360 / A + 360 / B + 30], '分別算出兩塊的圓心角，再加起來。', '360 ÷ ' + A + ' ＋ 360 ÷ ' + B + ' ＝ ' + 360 / A + ' ＋ ' + 360 / B + ' ＝ ' + (360 / A + 360 / B) + ' 度');
   }

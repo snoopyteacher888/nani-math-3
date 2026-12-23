@@ -365,7 +365,7 @@
       explain: '<p class="ex-line">' + bcm + ' 公分 ＝ ' + b + ' 毫米。' + a + ' 毫米 和 ' + b + ' 毫米比，<b>' + longer + '</b>比較長。</p>' };
   }
   function rulerSVG(startMm, lenMm) {
-    var W = 660, x0 = 30, u = 6;
+    var x0 = 30, u = 6;
     var c0 = Math.floor(startMm / 10), c1 = Math.min(10, Math.ceil((startMm + lenMm) / 10)); // 只畫鉛筆經過的幾公分
     var vx = x0 + c0 * 10 * u - 22, vw = (c1 - c0) * 10 * u + 44;
     var h = '<svg class="ruler" viewBox="' + vx + ' 0 ' + vw + ' 150" role="img" aria-label="尺">';
@@ -495,13 +495,6 @@
     return { kind: 'quiz', text: '□ × ' + k + ' ＝ ' + big + '，□ 是多少？', say: '方框乘以' + k + '等於' + big + '，方框是多少？', answer: String(a), options: o3(a, [big - k, big + k]), review: '□ × ' + k + ' ＝ ' + big,
       hints: ['想想看：幾乘以 ' + k + ' 會等於 ' + big + '？'], hint: '用除的找：' + big + ' ÷ ' + k + '。',
       explain: '<p class="ex-line">' + big + ' ÷ ' + k + ' ＝ <b>' + a + '</b>，' + a + ' × ' + k + ' ＝ ' + big + '</p>' };
-  }
-  function genOddEven() { // 6-2 🗑️ 奇數偶數
-    var n = pick([R(1, 99), R(100, 999), R(1000, 9999)]), ans = n % 2 ? '奇數' : '偶數';
-    return { kind: 'sort', text: '這個數是奇數還是偶數？', say: n + '，是奇數還是偶數？', card: '<span class="card-num">' + n + '</span>', bins: ['奇數', '偶數'],
-      answer: ans, review: String(n),
-      hint: '只看個位：個位是 0、2、4、6、8 是偶數；1、3、5、7、9 是奇數。',
-      explain: '<p class="ex-line">' + n + ' 的個位是 ' + n % 10 + '，所以是<b>' + ans + '</b>。</p>' };
   }
   function genLeftover() { // 6-3 🧩 剩下的怎麼辦？
     var b = R(3, 9), q = R(2, 9), r = R(1, b - 1), a = q * b + r, t = R(0, 2), s;
@@ -641,7 +634,7 @@
       explain: '<p class="ex-line">同一個圓：半徑有很多條、都一樣長；直徑穿過圓心，是半徑的 2 倍。</p>' };
   }
   function genCircleFind() { // 9-2 🔍 找找看
-    var want = pick(['半徑', '直徑', '半徑', '直徑']), cx = 170, cy = 160, R0 = 130, ids = shuffle(['a', 'b', 'c', 'd']);
+    var want = pick(['半徑', '直徑', '半徑', '直徑']), cx = 170, cy = 160, R0 = 130;
     function pt(deg, rr) { var a = deg * Math.PI / 180; return [(cx + Math.cos(a) * (rr || R0)).toFixed(1), (cy - Math.sin(a) * (rr || R0)).toFixed(1)]; }
     var base = R(0, 359), segs = [
       { type: '半徑', p: [[cx, cy], pt(base)] },

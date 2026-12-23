@@ -10,9 +10,9 @@
 (function () {
   'use strict';
 
-  var App = window.App, $ = App.$, esc = App.esc, SFX = App.SFX;
+  var App = window.App, $ = App.$, SFX = App.SFX;
   var TIME = 120, HOLES = 9;
-  var M = null;
+  var M = null, raf = 0;
 
   var MOLE_SVG =
     '<svg class="mole-svg" viewBox="0 0 100 110" aria-hidden="true">' +
@@ -103,7 +103,7 @@
     App.showScreen('mole');
     hud();
     if (waves.length > 1 || App.store.autoSay) App.speak(M.rule.say);
-    requestAnimationFrame(loop);
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   }
 
   /* 時間越久：出來越頻繁、停留越短、同時越多隻 */
@@ -194,7 +194,7 @@
 
   function loop(now) {
     if (!M || M.phase === 'end' || $('mole').hidden) return;
-    requestAnimationFrame(loop);
+    raf = requestAnimationFrame(loop);
     var dt = Math.min((now - M.last) / 1000, .1); M.last = now;
     if (M.phase === 'switch') {
       M.t += dt; // 換規則的停頓不算在 2 分鐘裡，只用來計時停多久

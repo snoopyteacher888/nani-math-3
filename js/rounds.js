@@ -44,7 +44,7 @@
       END_SLIDE],
     fillnum: [
       { img: IMG + 'fillnum-1.webp', text: '看清楚題目，點一下格子，用數字鍵盤把答案打進去，再按「確定」。', say: '看清楚題目，點一下格子，用數字鍵盤把答案打進去，再按確定。' },
-      { img: IMG + 'fillnum-2.webp', text: '答案是分數的時候，上面填分子、下面填分母，記得約成最簡分數。' },
+      { img: IMG + 'fillnum-2.webp', text: '答案是分數的時候，上面填分子、下面填分母，題目說「最簡分數」的時候，要先約分。' },
       END_SLIDE],
     find: [
       { img: IMG + 'find-1.webp', text: '看題目要找半徑還是直徑。' },
@@ -197,14 +197,12 @@
       var h = e.target.closest('[data-hit]'); if (!h) return;
       var id = h.dataset.hit;
       Q.phase = 'wait';
-      if (q.frog) frogJump(+id, function () { tapResult(id); }); else tapResult(id);
+      if (q.frog) frogJump(+id, function () { if (Q && Q.q === q) tapResult(id); }); else tapResult(id);
     } else if (q.kind === 'paint') {
       var part = e.target.closest('[data-part]'); if (!part) return;
       var i = part.dataset.part; Q.painted[i] = !Q.painted[i];
       part.setAttribute('fill', Q.painted[i] ? '#FF9F43' : '#fff'); SFX.key();
       $('paint-count').textContent = '塗了 ' + count(Q.painted) + ' 份';
-    } else if (q.kind === 'fill') {
-      var f = e.target.closest('[data-f]'); // 格子在 r-fields，不會到這裡
     }
   });
   function tapResult(id) {
@@ -216,7 +214,7 @@
   }
   function frogJump(i, done) {
     var g = document.querySelector('#r-visual .frog'); if (!g) { done(); return; }
-    var x0 = +g.dataset.x0, dx = +g.dataset.dx, y = +g.dataset.y, from = Q.frogX == null ? x0 : Q.frogX, to = x0 + dx * i, t0 = performance.now(), T = 520;
+    var x0 = +g.dataset.x0, dx = +g.dataset.dx, y = +g.dataset.y, from = x0, to = x0 + dx * i, t0 = performance.now(), T = 520;
     SFX.dash();
     (function step(now) {
       var p = Math.min(1, (now - t0) / T), x = from + (to - from) * p, yy = y - Math.sin(p * Math.PI) * 60;
@@ -251,6 +249,7 @@
     card.style.transform = 'translate(' + (br.left + br.width / 2 - cr.left - cr.width / 2) + 'px,' + (br.top + br.height / 2 - cr.top - cr.height / 2) + 'px) scale(.25)';
     card.style.opacity = '.2';
     setTimeout(function () {
+      if (!Q || Q.q !== q) return; // 已經離開或重新開始
       card.style.transition = ''; card.style.transform = ''; card.style.opacity = '';
       if (chosen !== q.answer && canRetry()) { bin.classList.add('wrong'); bin.disabled = true; retry(chosen); return; }
       document.querySelectorAll('.bin').forEach(function (b, j) { if (q.bins[j] === q.answer) b.classList.add('right'); else if (j === i) b.classList.add('wrong'); });
@@ -279,12 +278,18 @@
     }).join('');
   }
   $('r-fields').addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (b && Q.phase === 'play') { Q.cur = +b.dataset.f; SFX.key(); renderFields(); } });
+  /* 標準答案本身沒有約分（例如 10/12）：填約分後一樣大的分數（5/6）也算對；標準答案是最簡分數就一定要約分 */
+  function sameFrac(f, v) {
+    var a = f[0].ans, b = f[1].ans, x = a, y = b, t; while (y) { t = x % y; x = y; y = t; }
+    return x > 1 && +v[1] > 0 && +v[0] * b === +v[1] * a;
+  }
   function fillKey(k) {
     if (!Q || Q.phase !== 'play' || Q.q.kind !== 'fill') return;
     var q = Q.q;
     if (k === 'ok') {
       if (Q.vals.some(function (v) { return v === ''; })) { $('r-fields').classList.remove('shake'); void $('r-fields').offsetWidth; $('r-fields').classList.add('shake'); speak('每一格都要填喔，沒有就填0。'); return; }
       Q.res = q.fields.map(function (f, i) { return +Q.vals[i] === f.ans ? 'ok' : 'bad'; });
+      if (q.layout === 'frac' && sameFrac(q.fields, Q.vals)) Q.res = ['ok', 'ok'];
       var allOk = Q.res.every(function (r) { return r === 'ok'; });
       if (!allOk && canRetry()) { Q.vals = Q.vals.map(function (v, i) { return Q.res[i] === 'ok' ? v : ''; }); Q.cur = Q.res.indexOf('bad'); Q.res = null; renderFields(); retry(); return; }
       Q.phase = 'wait'; renderFields();
@@ -310,7 +315,7 @@
       var quick = q.kind === 'quiz' ? Math.max(0, 5 - Math.floor((Date.now() - Q.t0) / 1500)) : 0;
       Q.score += Q.retried ? 5 : 10 + Math.min(Q.combo - 1, 5) * 2 + quick; SFX.good(); $('r-fb').hidden = true; App.figReveal($('r-visual'), q.answer);
       hud(); arenaHit(Q.combo >= 3);
-      setTimeout(function () { if (Q && Q.phase === 'fb') { Q.frogX = null; next(); } }, Q.hp === 0 ? 1500 : 1000);
+      setTimeout(function () { if (Q && Q.phase === 'fb') next(); }, Q.hp === 0 ? 1500 : 1000);
     } else {
       Q.combo = 0; if (!Q.retried) Q.wrong++; if (!q.twin) Q.wrongList.push(q);
       SFX.bad(); hud(); arenaMiss();
@@ -319,7 +324,7 @@
       if (tw) Q.retry.unshift({ q: tw, due: 0 }); else if (!q.twin) Q.retry.push({ q: q, due: Q.answered + 2 });
       $('r-fb').innerHTML = '<h3 class="sol-title">' + (Q.tooFast ? '先把題目讀完喔！' : '差一點！我們一步一步來看') + '</h3><div class="ex-steps" id="r-steps"></div>';
       $('r-fb').hidden = false;
-      App.stepper($('r-steps'), App.solSteps(q), tw ? '看懂了，換一題同類的試試看 ▶' : '我懂了，下一題 ▶', function () { Q.frogX = null; next(); });
+      App.stepper($('r-steps'), App.solSteps(q), tw ? '看懂了，換一題同類的試試看 ▶' : '我懂了，下一題 ▶', next);
       setTimeout(function () { $('r-fb').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 50);
     }
   }
@@ -357,7 +362,7 @@
   function pause() {
     if (!Q || Q.phase === 'end') return;
     var s = Q.stage;
-    App.pause({ resume: function () {}, restart: function () { App.countdown(function () { start(s); }); }, quit: function () { Q = null; } });
+    App.pause({ resume: function () {}, restart: function () { Q = null; App.countdown(function () { start(s); }); }, quit: function () { Q = null; } });
   }
   $('r-pause').onclick = pause;
 
@@ -365,8 +370,8 @@
     Q.phase = 'end';
     var s = Q.stage, stars = Q.wrong <= 1 ? 3 : Q.wrong <= 3 ? 2 : 1, r = App.saveResult(s.id, stars, Q.score);
     var title = stars === 3 ? '太厲害了！' : stars === 2 ? '很棒喔！' : '完成了！再試試拿更多星星！', seen = {};
-    var rv = Q.wrongList.filter(function (q) { var k = q.review || q.text; if (seen[k]) return false; seen[k] = 1; return true; });
-    rv = rv.length ? '<h3>這次答錯的題目</h3><ul>' + rv.map(function (q) { return '<li>' + fmt(q.review || q.text) + ' → <b>' + fmt(q.answerText || q.answer) + '</b></li>'; }).join('') + '</ul>' : '';
+    var rv = Q.wrongList.filter(function (q) { var k = (q.review || q.text) + (q.big || ''); if (seen[k]) return false; seen[k] = 1; return true; });
+    rv = rv.length ? '<h3>這次答錯的題目</h3><ul>' + rv.map(function (q) { return '<li>' + fmt(q.review || q.text) + (q.big ? '　' + esc(q.big) : '') + ' → <b>' + fmt(q.answerText || q.answer) + '</b></li>'; }).join('') + '</ul>' : '';
     App.showEnd({
       stars: stars, title: title, scoreHTML: '得到 <b>' + Q.score + '</b> 分', isRecord: r.isRecord,
       bestText: '這關最高紀錄：' + r.rec.best + ' 分', reviewHTML: rv,

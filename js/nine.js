@@ -8,9 +8,14 @@
 (function () {
   'use strict';
 
-  var App = window.App, $ = App.$, esc = App.esc, speak = App.speak, SFX = App.SFX, zh = window.MathQ.zh;
+  var App = window.App, $ = App.$, esc = App.esc, speak = App.speak, SFX = App.SFX;
   var IMG = 'images/tutorial/', HEARTS = 3, BOSS_HP = 5, BOSS_TIME = 10;
   var N = null;
+  /* 等一下再做：暫停、看說明的時候先等著；換一局或離開就不做了 */
+  function later(ms, fn) {
+    var g = N;
+    setTimeout(function go() { if (N !== g) return; if (N.phase === 'paused') { setTimeout(go, 200); return; } fn(); }, ms);
+  }
 
   var chant = window.MathQ.chant;
 
@@ -32,6 +37,7 @@
 
   /* ---------- 選島 ---------- */
   function picker() {
+    N = null; msg('');
     App.showScreen('nine');
     $('n-title').textContent = '九九乘法大冒險';
     $('n-hearts').innerHTML = ''; $('n-left').textContent = '選一座島';
@@ -56,7 +62,7 @@
       order: shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]), val: '', q: null, timeLeft: 0 };
     $('nine').className = 'screen game nine-run';
     $('n-title').textContent = t ? t + ' 的乘法島' : '🌈 綜合挑戰';
-    $('n-play').hidden = false; $('n-keypad').hidden = false;
+    $('n-play').hidden = false; $('n-keypad').hidden = false; msg('');
     nextQ();
   }
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
@@ -70,7 +76,7 @@
     N.val = ''; N.phase = 'play'; N.timeLeft = BOSS_TIME; N.last = performance.now();
     render();
     if (App.store.autoSay) speak(N.q.a + '乘以' + N.q.b);
-    if (N.boss) requestAnimationFrame(tick);
+    if (N.boss && !N.ticking) { N.ticking = true; requestAnimationFrame(tick); }
   }
 
   function render() {
@@ -116,16 +122,16 @@
       msg('⭕ 答對了！' + (N.combo >= 3 ? '　🔥 連對 ' + N.combo : ''), 'good');
       if (N.boss) {
         N.bossHp--; render(); $('n-board').classList.add('hit'); setTimeout(function () { $('n-board').classList.remove('hit'); }, 400);
-        if (N.bossHp <= 0) { setTimeout(function () { finish(true); }, 700); return; }
-        setTimeout(function () { msg(''); nextQ(); }, 700);
+        if (N.bossHp <= 0) { later(700, function () { finish(true); }); return; }
+        later(700, function () { msg(''); nextQ(); });
       } else {
-        setTimeout(function () {
+        later(600, function () {
           N.pos++;
           if (N.pos === 4 && N.hearts < HEARTS) { N.hearts++; msg('🍎 吃到蘋果，補一顆愛心！', 'good'); SFX.win(); }
           else msg('');
           if (N.pos === 9) { N.boss = true; msg('👾 大魔王出現了！每題 10 秒，打牠 5 下！', 'boss'); speak('大魔王出現了！'); }
           nextQ();
-        }, 600);
+        });
       }
     } else {
       wrongHit(q, '答錯了');
@@ -138,22 +144,23 @@
     msg('❌ ' + why + '！<b>' + q.a + ' × ' + q.b + ' ＝ ' + q.a * q.b + '</b>', 'bad'); // 只寫數字（老師：學生看得懂數字，國字反而是負擔）
     speak(c);
     render();
-    if (N.hearts <= 0) { setTimeout(function () { finish(false); }, 1800); return; }
-    setTimeout(function () { if (N && N.phase === 'wait') nextQ(!N.boss); }, 2200); // 地圖上要再答一次同一題；魔王換一題
+    if (N.hearts <= 0) { later(1800, function () { finish(false); }); return; }
+    later(2200, function () { nextQ(!N.boss); }); // 地圖上要再答一次同一題；魔王換一題
   }
 
   /* 大魔王：每題 10 秒 */
   function tick(now) {
-    if (!N || !N.boss || $('nine').hidden) return;
+    if (!N || !N.boss || N.phase === 'end' || $('nine').hidden) return;
     if (N.phase !== 'play') { N.last = now; requestAnimationFrame(tick); return; }
     N.timeLeft -= (now - N.last) / 1000; N.last = now;
     var bt = $('n-btime'); if (bt) bt.textContent = '⏱️ ' + Math.max(0, Math.ceil(N.timeLeft));
-    if (N.timeLeft <= 0) { N.phase = 'wait'; wrongHit(N.q, '時間到'); return; }
+    if (N.timeLeft <= 0) { N.phase = 'wait'; wrongHit(N.q, '時間到'); }
     requestAnimationFrame(tick);
   }
 
   function pause() {
-    if (!N || N.phase === 'end') return;
+    if (!N) { App.toMap(); return; } // 還在選島：直接回地圖
+    if (N.phase === 'end' || N.phase === 'paused') return;
     var was = N.phase, t = N.t; N.phase = 'paused';
     App.pause({ resume: function () { N.phase = was; N.last = performance.now(); }, restart: function () { App.countdown(function () { start(t); }); }, quit: function () { N = null; } });
   }

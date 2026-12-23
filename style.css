@@ -5,7 +5,7 @@
   --bg: #F8F6F0; --surface: #FFFFFF; --ink: #2B2A28; --ink-soft: #6B6760;
   --brand: #E07A2E; --math: #2A63A8; --math-soft: rgba(42, 99, 168, .22);
   --line: #E4DCCB; --muted: #ECE6DA; --good: #2D8A57; --bad: #D9483B;
-  --lane0: #E35D4F; --lane1: #E99A1E; --lane2: #3C8DD9;
+ 
   --radius: 22px; --tap: 56px;
   --font: "TW-Kai", "DFKai-SB", "BiauKai", "標楷體", "Kaiti TC", serif;
 }
@@ -21,8 +21,7 @@ html.zhuyin body, html.zhuyin button, html.zhuyin input {
 }
 /* 注音比較小，開注音時字要放大才看得清楚 */
 html.zhuyin body { font-size: clamp(19px, 1.7vw, 23px); line-height: 1.7; }
-html.zhuyin .stage-card .sid, html.zhuyin .stage-card .sdesc, html.zhuyin .best, html.zhuyin .hud-mid .left,
-html.zhuyin .dialog .sub, html.zhuyin .dialog .tip, html.zhuyin .speed small, html.zhuyin .soon-card .tag { font-size: .9em; }
+html.zhuyin .stage-card .sid, html.zhuyin .stage-card .sdesc, html.zhuyin .best, html.zhuyin .hud-mid .left, html.zhuyin .dialog .sub, html.zhuyin .dialog .tip, html.zhuyin .speed small { font-size: .9em; }
 html.zhuyin .dialog h2 { font-size: 1.5em; }
 html.zhuyin .t-msg.tip { font-size: 1em; }
 html.zhuyin .vg, html.zhuyin .vg button, html.zhuyin .vert, html.zhuyin .keypad button, html.zhuyin .nline, html.zhuyin .place,
@@ -37,7 +36,7 @@ html.zhuyin .timer-sec b, html.zhuyin .score b {
 .cell { position: relative; display: flex; }
 .cell .stage-card { flex: 1; padding-left: 62px; }
 .cell > .say { position: absolute; left: 10px; top: 12px; z-index: 1; }
-.dialog .tip, .ready-tips .tip { display: flex; align-items: center; gap: 10px; text-align: left; }
+.dialog .tip { display: flex; align-items: center; gap: 10px; text-align: left; }
 .spot-ask { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .t-msg.bad, .t-msg.tip { display: flex; align-items: center; gap: 10px; text-align: left; }
 .t-msg.bad, .t-msg.tip { align-self: stretch; max-width: 640px; margin: 0 auto; width: 100%; }
@@ -46,7 +45,6 @@ html.zhuyin .timer-sec b, html.zhuyin .score b {
 /* ===== 地圖 ===== */
 .map { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
 .map-hero { text-align: center; }
-.map-hero .logo { font-size: clamp(44px, 8vw, 64px); line-height: 1; }
 .map-hero h1 { margin: 8px 0 0; font-size: clamp(30px, 5vw, 46px); letter-spacing: .04em; }
 .map-hero h1 .brand { color: var(--brand); }
 .map-hero p { margin: 0; color: var(--ink-soft); font-size: 1.1em; }
@@ -58,9 +56,6 @@ html.zhuyin .timer-sec b, html.zhuyin .score b {
 .toggle input { width: 22px; height: 22px; accent-color: var(--math); }
 
 .unit { margin-top: 22px; }
-.unit-title { margin: 0 4px 10px; font-size: 1.1em; display: flex; align-items: center; gap: 10px; }
-.unit-title .no { color: var(--math); }
-.unit-title::after { content: ""; flex: 1; height: 2px; background: var(--line); }
 .stages { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
 .stage-card { position: relative; text-align: left; border-radius: var(--radius); border: 3px solid var(--math); background: var(--surface);
   padding: 14px 16px 12px 16px; box-shadow: 0 6px 0 var(--math-soft); transition: transform .12s, box-shadow .12s; display: flex; flex-direction: column; gap: 2px; min-height: 120px; }
@@ -74,9 +69,6 @@ html.zhuyin .timer-sec b, html.zhuyin .score b {
 .stars { letter-spacing: 2px; font-size: 1.2em; }
 .stars .off { filter: grayscale(1); opacity: .3; }
 .best { font-size: .8em; color: var(--ink-soft); }
-.soon-card { border-radius: var(--radius); border: 3px dashed var(--line); background: var(--muted); color: var(--ink-soft); padding: 14px 16px; display: flex; align-items: center; gap: 10px; }
-.soon-card .tag { margin-left: auto; white-space: nowrap; flex: none; font-size: .75em; background: var(--surface); border-radius: 999px; padding: 0 10px; }
-.soon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-top: 22px; }
 
 /* ===== 遊戲 ===== */
 .game { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--bg); }
@@ -91,8 +83,6 @@ html.zhuyin .timer-sec b, html.zhuyin .score b {
 .score { font-size: 1.1em; white-space: nowrap; }
 .score b { color: var(--brand); }
 
-.qpanel { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 24px; padding: 10px 14px; min-height: 92px; }
-.qmain { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
 .qtext { display: flex; align-items: center; gap: 10px; font-size: clamp(20px, 3.2vw, 30px); font-weight: 700; line-height: 1.35; }
 .qbig { font-size: clamp(34px, 6vw, 56px); font-weight: 700; color: var(--math); letter-spacing: .06em; line-height: 1.1; }
 .qvisual { display: flex; justify-content: center; }
@@ -155,13 +145,9 @@ html.dev-phone .q-opts, .q-opts.zh { grid-template-columns: 1fr; } /* 國字選�
 .speed.last { background: #EEF3FA; }
 .big-btn { min-height: var(--tap); padding: 0 28px; border-radius: 16px; border: 0; background: var(--math); color: #fff; font-weight: 700; font-size: 1.15em; }
 .big-btn.alt { background: var(--muted); color: var(--ink); }
-.link-btn { min-height: 44px; border: 0; background: none; color: var(--ink-soft); text-decoration: underline; }
 
 .explain h2 { color: var(--bad); }
 .ex-q { margin: 0; font-size: 1.15em; font-weight: 700; }
-.ex-ans { font-size: 1.2em; }
-.ex-ans b { display: inline-block; margin-left: 6px; padding: 0 14px; border-radius: 12px; background: var(--good); color: #fff; font-size: 1.3em; }
-.ex-hint { margin: 0; display: flex; align-items: center; gap: 10px; text-align: left; background: #FFF4E6; border-radius: 14px; padding: 8px 12px; }
 .ex-work { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .ex-line { margin: 0; }
 .place { border-collapse: collapse; font-size: 1.4em; font-weight: 700; }
@@ -247,20 +233,17 @@ html.dev-phone .q-opts, .q-opts.zh { grid-template-columns: 1fr; } /* 國字選�
 .s-head.good { color: var(--good); }
 .s-head.bad { color: var(--bad); }
 .ex-why { margin: 0; background: #FFF4E6; border-radius: 14px; padding: 8px 12px; text-align: left; }
-.ready-tips { text-align: left; display: flex; flex-direction: column; gap: 6px; background: var(--bg); border-radius: 14px; padding: 12px 14px; }
 
 @media (max-width: 520px) {
-  .qpanel { min-height: 80px; padding: 8px 10px; }
   .ans { min-height: 64px; }
   .hearts { font-size: 1em; letter-spacing: 0; }
   .hud { gap: 6px; }
   .hud-mid #hud-stage { display: none; }
   .hud-mid .left { font-size: .9em; white-space: nowrap; }
-  .stages, .soon-grid { grid-template-columns: 1fr; }
+  .stages { grid-template-columns: 1fr; }
   .keypad button { min-height: 52px; }
 }
 @media (max-height: 560px) and (orientation: landscape) {
-  .qpanel { min-height: 0; padding: 4px 12px; }
   .qbig { font-size: 30px; }
   .vert { font-size: 22px; }
   .ans { min-height: 56px; }
@@ -286,11 +269,7 @@ html.dev-phone .q-opts, .q-opts.zh { grid-template-columns: 1fr; } /* 國字選�
 .tut-btn { min-height: 48px; padding: 0 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--bg); font-weight: 700; }
 .tut-btn.next { background: var(--math); border-color: var(--math); color: #fff; }
 .tut-btn:disabled { opacity: .35; cursor: default; }
-.tut-page { color: var(--ink-soft); font-size: .9em; }
-.tut-wait { margin: 0; color: var(--ink-soft); font-size: .9em; }
-.tut-wait.shake { animation: shake .4s; color: var(--brand); font-weight: 700; }
 @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-.tut-done { margin: 0; color: var(--good); font-weight: 700; }
 .tut-start { display: flex; flex-direction: column; gap: 8px; }
 .tut-start-title { margin: 4px 0 0; font-weight: 700; }
 .tut-start .go-btn { min-height: 64px; font-size: 1.4em; }
@@ -301,12 +280,10 @@ html.dev-phone .q-opts, .q-opts.zh { grid-template-columns: 1fr; } /* 國字選�
 
 .tut-box h2 { font-size: 1.3em; line-height: 1.4; }
 .tut-btn { white-space: nowrap; }
-.tut-page { white-space: nowrap; }
 @media (max-width: 520px) {
   .tut-box { padding: 14px 12px; gap: 6px; }
   .tut-stage img { max-height: 26vh; }
   .tut-text { font-size: 1.1em; min-height: 0; }
-  .tut-page { display: none; } /* 手機上看圓點就好 */
   .tut-btn { min-height: 46px; padding: 0 12px; }
 }
 html.zhuyin .tut-box h2 { font-size: 1.2em; }
@@ -429,8 +406,6 @@ html.zhuyin .n-q, html.zhuyin .tile { font-family: var(--font); }
 
 /* 說明頁：只留箭頭和符號（老師說字太多） */
 .tut-btn { min-width: 76px; min-height: 56px; font-size: 1.6em; padding: 0 18px; }
-.tut-wait { font-size: 1.6em; color: inherit; animation: pulse 1.2s ease-in-out infinite; }
-.tut-wait.shake { animation: shake .4s; }
 @keyframes pulse { 50% { transform: scale(1.2); opacity: .6; } }
 .tut-start .go-btn, #tut-resume { min-height: 68px; font-size: 2em; line-height: 1; }
 .tut-back { align-self: center; min-width: 64px; min-height: 52px; border-radius: 14px; border: 2px solid var(--line); background: var(--bg); font-size: 1.6em; line-height: 1; color: var(--ink-soft); }
@@ -616,7 +591,6 @@ html.zhuyin .w-text { line-height: 2.4; }
 .park-in { position: relative; width: 100%; aspect-ratio: 16 / 10; container-type: inline-size; }
 @supports not (aspect-ratio: 1) { .park-in { height: 0; padding-top: 62.5%; } }
 .park-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; user-select: none; -webkit-user-drag: none; }
-.park-swipe { display: none; }
 .zone { position: absolute; display: block; text-decoration: none; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .15s; }
 .zone:hover { transform: translateY(-4px) scale(1.03); z-index: 5; }
 .zone:active { transform: translateY(1px); }
@@ -763,8 +737,6 @@ html.dev-phone .zone-panel { width: 100%; max-height: none; min-height: 100%; bo
 .mn-cell.here { outline: 3px solid #D9483B; outline-offset: -2px; }
 .mn-center { grid-row: 2 / 6; grid-column: 2 / 6; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border-radius: 18px;
   background: radial-gradient(circle at 50% 35%, #F4ECFF, #D9C8F5); border: 3px solid #8E5CC2; padding: 8px; min-height: 0; }
-.mn-boss.hurt .bf-n, .mn-boss.down .bf-n { display: none; }
-.mn-boss.hurt .bf-h, .mn-boss.down .bf-h { display: inline; }
 .mn-boss.hurt { animation: monHitBig .55s; }
 .mn-boss.laugh { animation: monLaugh .5s 2; }
 .mn-boss.down { animation: monDown 1.2s forwards; }
@@ -1055,3 +1027,5 @@ html.zhuyin .no-zy, html.zhuyin .no-zy text, html.zhuyin .no-zy button, html.zhu
   .fig-anim, .fig-anim *, .park-in .zone, .park-in .zone-deco, .zone .ztile, .zspark, .zburst { animation: none !important; }
   .zspark, .zburst { display: none; }
 }
+/* 大富翁題目下面的大字（例如「寫成數字是多少？」要看的國字） */
+.mn-big { display: block; margin-top: 6px; font-size: 1.5em; line-height: 1.5; color: var(--math); text-align: center; }
