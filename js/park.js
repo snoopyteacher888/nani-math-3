@@ -34,7 +34,7 @@
      點一個區域：飼養員從現在的位置（一開始在大門裡面，玩完遊戲就在剛剛那一區）沿著步道走過去，走到了才打開那一區。 */
   var ROADS = {}, PATHS = [];
   [ // 一行是一段步道：「名字:x,y」是新的點，只有名字的是接到前面的點
-    'gate:785,712 c1:810,655 c2:785,612 c3:755,575 x:778,532 fs:785,500',
+    'gate:795,690 c1:810,655 c2:785,612 c3:755,575 x:778,532 fs:785,500',
     'c3 m1:690,570 m2:625,582 lj:562,606',
     'lj a1:551,645 a2:512,674 a3:455,688 a4:425,707 l2:405,738',
     'lj e1:515,595 e2:455,577 e3:395,565 e4:362,543 e5:362,515 e6:385,497',
@@ -72,7 +72,7 @@
   var BOSS_STOPS = [['n2', 575, 298], ['k4', 962, 212]];
   function bossNo(z) { return +z.id.replace('boss', '') || 1; }
   function stopOf(zid) { var z = byId[zid]; if (z && z.boss) return BOSS_STOPS[(bossNo(z) - 1) % 2]; var i = ZONES.indexOf(z); return STOPS[slot(i < 0 ? 0 : i) % STOPS.length]; }
-  var W = { x: 785, y: 712, node: 'gate', anim: null, v: 0, phase: 0, dir: 1.2, wave: 0 }; // v 速度（身高／秒）、phase 步態、dir 面向
+  var W = { x: 795, y: 690, node: 'gate', anim: null, v: 0, phase: 0, dir: 1.2, wave: 0 }; // v 速度（身高／秒）、phase 步態、dir 面向
   var INSTANT = /[?&](debug|nowalk)/.test(location.search) && !/[?&]walk/.test(location.search); // 測試網址不走路，直接打開
 
   /* 設施圖的位置：設施底下的草地平台中心（圖高 78% 的地方）對準草地中心；越下面（越近）畫在越前面 */
@@ -157,11 +157,11 @@
     w.style.left = (W.x / MW * 100) + '%'; w.style.top = (W.y / MH * 100) + '%';
     drawWalker();
   }
-  /* 飼養員（js/walker.js 的向量人物）：走路時每一格都畫；站著時一秒畫 20 次（呼吸、眨眼、揮手） */
+  /* 飼養員（js/walker.js）：走路時每一格都畫；站著時一秒畫 20 次（呼吸、眨眼、揮手） */
   var TALL = 130, FACE = 1.2, calmW = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; // TALL：身高（地圖座標）
   function drawWalker() {
     var w = $('walker'), cv = w && w.querySelector('canvas'), S = w ? w.clientHeight : 0; if (!S) return;
-    var d = Math.min(window.devicePixelRatio || 1, 2), n = Math.round(S * 1.4 * d);
+    var d = Math.max(1.5, Math.min(window.devicePixelRatio || 1, 2)), n = Math.round(S * 1.4 * d);
     if (cv.width !== n) cv.width = cv.height = n;
     var c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, n, n); c.translate(S * .7, S * 1.2);
     window.Figure.draw(c, S, { who: App.keeperOf(), dir: W.dir, phase: W.phase, v: W.v, t: calmW ? 1 : performance.now() / 1000, wave: W.wave });

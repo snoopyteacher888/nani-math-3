@@ -1,5 +1,5 @@
 /*
- * 會走路的飼養員（向量繪圖，不用圖檔）
+ * 會走路的飼養員（骨架＋插畫零件）
  *   骨架：髖、膝、踝、肩、肘都是真的關節，用真人步態算每一格：腳跟先著地 → 踩平 → 腳尖蹬地 → 提膝往前擺。
  *   踩在地上的那隻腳跟著地面走，不會滑；手和腳反方向擺；走得快就變成小跑步（膝蓋抬高、手肘彎、雙腳會離地）。
  *   可以面向任何方向（面向是角度，轉彎會慢慢轉過去）。
@@ -10,12 +10,7 @@
   'use strict';
   var K = .6, TAU = Math.PI * 2;                 // K：地面往前後的壓縮（從斜上方看）
   var THIGH = .235, SHIN = .225, ANK = .062, HEEL = -.034, BALL = .062;
-  var LOOK = {
-    girl: { sh: .084, w: .086, d: .058, hip: .043, skin: '#F0BE98', skinD: '#D2906A', hair: '#3A261C', hairD: '#24160F' },
-    boy: { sh: .096, w: .099, d: .062, hip: .045, skin: '#E6AE85', skinD: '#C2835B', hair: '#2A211D', hairD: '#171210' }
-  };
-  var C = { pant: '#B58A4C', pantD: '#74501F', shirt: '#D9AE66', shirtD: '#94692F', vest: '#2F5A33', vestD: '#16301A', vestL: '#47794A',
-    boot: '#7A4022', bootD: '#43200E', sole: '#33211A', hat: '#DDB26A', hatD: '#94692F', band: '#3C5638', belt: '#5A3820', wood: '#A46A38', woodD: '#6E4220' };
+  var LOOK = { girl: { sh: .100, hip: .045 }, boy: { sh: .108, hip: .052 } };
 
   function mix(a, b, t) { return a + (b - a) * t; }
   function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
@@ -78,7 +73,7 @@
     P.arm = [1, -1].map(function (sd) {
       var s = rot(0, sd * L.sh, -shTw), S = [P.chest[0] + s[0], P.chest[1] - .026, P.chest[2] + s[1]], own = Math.sin(TAU * (p + (sd > 0 ? .25 : .75) - .04)); // 同側的腳在前＝1 → 手往後
       var carry = sd > 0, up = -own * amp * mix(.42, .62, g.run) * (carry ? .4 : 1) + mix(0, -.12, g.run), el = carry ? mix(.12, .45, g.run) : mix(.16 + .16 * amp * (1 - own), 1.35 + .2 * -own, g.run);
-      var out = carry ? .2 : .1, U = .135, F = .122, w = carry ? 0 : (o.wave || 0);
+      var out = carry ? .2 : .1, U = .145, F = .155, w = carry ? 0 : (o.wave || 0);
       var E = [S[0] + Math.sin(up) * U, S[1] - Math.cos(up) * U * Math.cos(out), S[2] + sd * Math.sin(out) * U], fa = up + el;
       var H = [E[0] + Math.sin(fa) * F, E[1] - Math.cos(fa) * F, E[2] + sd * (carry ? .025 : mix(.004, -.03, g.run))];
       if (w) { // 揮手：手肘抬到旁邊，前臂左右搖
@@ -92,144 +87,74 @@
     return P;
   }
 
+  /* ---------- 把插畫零件貼到骨架上 ----------
+     零件由 tools/keeper-parts.py 從 art/keeper 的原圖拆出來（1 個零件像素＝原圖 2 像素；原圖人物高 1000 像素＝身高 1）。
+     PARTS：名稱: [x, y, 寬, 高, 關節 x, y…]。手和腿是拉直的長條，切成一小段一小段沿著骨頭貼，彎的地方才會像布料。 */
+  var PARTS = /*PARTS*/{"girl":{"leg":[0,0,60,198,29.0,0.0,29.0,219.0],"legD":[64,0,60,198,29.0,0.0,29.0,219.0],"torso":[128,0,126,179,55.5,13.5,62.0,168.5],"arm":[258,0,39,175,17.5,11.5,17.5,84.0,17.5,164.0],"armD":[301,0,39,175,17.5,11.5,17.5,84.0,17.5,164.0],"torsoB":[344,0,126,162,55.5,8.5,62.0,163.5],"bucket":[0,202,110,142,72.0,1.0],"wave":[114,202,47,122,16.0,104.5,23.5,39.5],"head":[165,202,112,88,61.5,87.0],"headB":[281,202,112,87,55.5,82.0],"bootF":[397,202,48,66,28.5,29.0],"boot":[0,348,65,64,24.0,33.0],"bootD":[69,348,65,64,24.0,33.0],"pelvis":[138,348,126,52,55.5,-132.5,62.0,22.5],"tail":[268,348,40,44,29.5,6.0]},"boy":{"leg":[0,0,64,198,30.5,2.0,30.5,221.0],"legD":[68,0,64,198,30.5,2.0,30.5,221.0],"arm":[136,0,44,177,24.0,11.5,24.0,85.0,24.0,166.5],"armD":[184,0,44,177,24.0,11.5,24.0,85.0,24.0,166.5],"torso":[232,0,125,174,64.0,14.0,61.5,172.0],"torsoB":[361,0,125,160,64.0,8.5,61.5,166.5],"wave":[0,202,52,120,19.5,103.0,24.5,40.5],"headB":[56,202,112,87,56.0,82.0],"head":[172,202,98,82,53.5,82.0],"bootF":[274,202,48,66,29.0,32.0],"boot":[326,202,62,64,19.0,32.0],"bootD":[392,202,62,64,19.0,32.0],"pelvis":[0,326,125,48,64.0,-135.5,61.5,22.5]}}/*END*/, PX = 1 / 500, TAIL = [28.5, 12], /* 馬尾根部：在頭的圖裡往右、離脖子往上幾格 */ IMG = {}, SIDE = {};
+  function sheet(who) {
+    if (!IMG[who]) { IMG[who] = new Image(); IMG[who].src = 'images/keeper-walk-' + who + '.webp'; }
+    return IMG[who].complete && IMG[who].naturalWidth ? IMG[who] : null;
+  }
   function draw(c, S, o) {
-    var P = pose(o), L = P.L, th = o.dir || 0, ct = Math.cos(th), sn = Math.sin(th), list = [];
+    var who = PARTS[o.who] ? o.who : 'girl', im = sheet(who), T = PARTS[who]; if (!im) return false;
+    var P = pose(o), th = o.dir || 0, ct = Math.cos(th), sn = Math.sin(th), back = sn < -.35, u = S * PX, list = [];
+    var m = SIDE[who] || 1; if (ct * m < -.12) m = -m; SIDE[who] = m; // 插畫面向右；往左走就左右翻。正好朝上下走時維持原本那一邊
     function X(q) { return (q[0] * ct - q[2] * sn) * S; }
     function Z(q) { return q[0] * sn + q[2] * ct; }
-    function Y(q) { return (-q[1] + Z(q) * K * (1 - .72 * clamp(q[1] / .5, 0, 1))) * S; } // 越靠近地面，前後的差別越明顯
+    function Y(q) { return (-q[1] + Z(q) * K * (1 - .72 * clamp(q[1] / .5, 0, 1))) * S; }
     function add(z, fn) { list.push([z, fn]); }
-    function grad(x0, x1, a, b, l) { var g = c.createLinearGradient(x0, 0, x1 + .01, 0); if (l) g.addColorStop(0, l); g.addColorStop(l ? .35 : .15, a); g.addColorStop(1, b); return g; }
-    /* 兩頭粗細不同的一段（手臂、腿） */
-    function limb(A, B, ra, rb, col, dark) {
-      var x0 = X(A), y0 = Y(A), x1 = X(B), y1 = Y(B), a = Math.atan2(y1 - y0, x1 - x0), m = Math.max(ra, rb) * S, mx = (x0 + x1) / 2;
-      c.beginPath(); c.arc(x0, y0, ra * S, a + Math.PI / 2, a - Math.PI / 2); c.arc(x1, y1, rb * S, a - Math.PI / 2, a + Math.PI / 2); c.closePath();
-      c.fillStyle = grad(mx - m * 1.1, mx + m * 1.3, col, dark); c.fill();
+    /* 一整塊的零件：第一個關節對到 (x, y)，轉 a，寬度 sx 倍 */
+    function put(n, x, y, a, sx, sy, sh, src) {
+      var t = (src || T)[n]; c.save(); c.translate(x, y); c.rotate(a || 0); if (sh) c.transform(1, sh, 0, 1, 0, 0); c.scale(m * u * (sx || 1), u * (sy || 1));
+      c.drawImage(src ? sheet('girl') : im, t[0], t[1], t[2], t[3], -t[4], -t[5], t[2], t[3]); c.restore();
     }
+    /* 長條：A→B→C 三個關節；y0、y1、y2 是長條上對應的高度，轉彎處前後 bend 像素慢慢彎 */
+    function strip(n, A, B, C, y0, y1, y2, wide, stop) {
+      var t = T[n], a0 = Math.atan2(B[1] - A[1], B[0] - A[0]), a1 = Math.atan2(C[1] - B[1], C[0] - B[0]), d = Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0));
+      var l0 = Math.hypot(B[0] - A[0], B[1] - A[1]) / (y1 - y0), l1 = Math.hypot(C[0] - B[0], C[1] - B[1]) / (y2 - y1), H = Math.min(t[3], stop || 1e9), st = 5, bend = 20, r = Math.tan(Math.abs(d) / 2) * bend * .35, y;
+      for (y = 0; y < H; y += st) {
+        var h = Math.min(st + 2, H - y), v = y + st / 2, k = smooth((v - y1 + bend) / (2 * bend)), a = a0 + d * k, up = v < y1, l = up ? l0 : l1, q = (v - y1) * l, e = up ? a0 : a1;
+        var w = Math.exp(-Math.pow((v - y1) / bend, 2)), bis = a0 + d / 2 + (d > 0 ? Math.PI / 2 : -Math.PI / 2); // 關節往內側收一點，外側才圓
+        c.save(); c.translate(B[0] + Math.cos(e) * q + Math.cos(bis) * r * w * u, B[1] + Math.sin(e) * q + Math.sin(bis) * r * w * u); c.rotate(a - Math.PI / 2);
+        c.scale(m * u * wide, 1); c.drawImage(im, t[0], t[1] + y, t[2], h, -t[4], -st / 2 * l - .3, t[2], h * Math.max(l, u * .5) + .6); c.restore();
+      }
+    }
+    function pt(q) { return [X(q), Y(q)]; }
     function leg(l) {
-      var fx = Math.cos(l.a), fy = Math.sin(l.a), A = l.ank;
-      function pt(f, y) { var e = f * fx - y * fy; return [A[0] + e * (.8 + .2 * Math.abs(ct)), A[1] + f * fy + y * fx, A[2] + l.side * e * .28]; }
-      var heel = pt(HEEL + .012, -ANK + .026), toe = pt(BALL + .018, -ANK + .021), ball = pt(BALL - .02, -ANK + .027);
-      var far = Z(l.hip) < 0 && Math.abs(sn) < .8, pa = far ? '#94703A' : C.pant, pd = far ? '#5E4119' : C.pantD;
-      c.lineCap = 'round'; c.strokeStyle = C.sole; c.lineWidth = .02 * S; // 鞋底
-      var s0 = pt(HEEL + .004, -ANK + .010), s1 = pt(BALL, -ANK + .010), s2 = pt(BALL + .026, -ANK + .012);
-      c.beginPath(); c.moveTo(X(s0), Y(s0)); c.lineTo(X(s1), Y(s1)); c.lineTo(X(s2), Y(s2)); c.stroke();
-      limb(heel, ball, .026, .0255, C.boot, C.bootD); limb(ball, toe, .0255, .0225, C.boot, C.bootD);
-      limb(pt(0, .035), pt(-.004, -ANK + .03), .0245, .026, C.boot, C.bootD);
-      limb(l.knee, pt(0, .034), .037, .031, pa, pd);
-      limb(l.hip, l.knee, .049, .0385, pa, pd);
-      c.strokeStyle = 'rgba(80,58,28,.35)'; c.lineWidth = .005 * S; // 膝蓋、褲管的皺褶
-      var kx = X(l.knee), ky = Y(l.knee); c.beginPath(); c.moveTo(kx - .022 * S, ky + .012 * S); c.quadraticCurveTo(kx, ky + .022 * S, kx + .024 * S, ky + .008 * S); c.stroke();
-      var cu = pt(0, .04), cx = X(cu), cy = Y(cu); c.beginPath(); c.moveTo(cx - .026 * S, cy); c.quadraticCurveTo(cx, cy + .012 * S, cx + .026 * S, cy); c.stroke();
+      var far = !back && Z([0, 0, l.side]) < -.6, A = l.ank, fx = Math.cos(l.a), fy = Math.sin(l.a), t = T[far ? 'legD' : 'leg'];
+      var top = [pt(l.hip), pt(l.knee), pt(A)], side = Math.abs(ct) > .5, a, sx;
+      strip(far ? 'legD' : 'leg', top[0], top[1], top[2], t[5], t[5] + THIGH * 500 * .98, t[7], .92);
+      if (side) { // 靴子：腳尖的方向在畫面上的斜度，加上腳掌抬起的角度
+        var h = pt(A), e = pt([A[0] + .1 * fx, A[1] + .1 * fy, A[2]]), dx = (e[0] - h[0]) * m; a = Math.atan2(e[1] - h[1], Math.max(dx, .02 * S)) ;
+        a = l.a * -1 + (a + l.a) * .45; put(far ? 'bootD' : 'boot', h[0], h[1], a * m, mix(.86, 1, Math.abs(ct)));
+      } else put('bootF', X(A), Y(A), 0, back ? .9 : 1, 1 + (back ? -.25 : .18) * Math.sin(l.a) * (l.a < 0 ? 1 : -1));
     }
-    function basket(H) {
-      var a = P.swing, x = X(H), y = Y(H), R = .066 * S, h = .118 * S, top = .078 * S, i;
-      c.save(); c.translate(x, y); c.rotate(a * (Math.abs(ct) > .3 ? (ct > 0 ? 1 : -1) : .3));
-      c.strokeStyle = C.woodD; c.lineWidth = .012 * S; c.beginPath(); c.ellipse(0, top, R * .96, top, 0, Math.PI, TAU); c.stroke();
-      c.fillStyle = C.woodD; c.beginPath(); c.ellipse(0, top, R, R * .32, 0, 0, TAU); c.fill();
-      c.lineWidth = .012 * S; c.strokeStyle = '#5E9A3C'; c.lineCap = 'round';
-      for (i = 0; i < 6; i++) { c.beginPath(); c.moveTo((-.7 + i * .16) * R, top); c.quadraticCurveTo((-.9 + i * .2) * R, top - .03 * S, (-1.25 + i * .3) * R, top - (.035 + (i % 2) * .018) * S); c.stroke(); }
-      [[-.55, '#EE8A2E'], [-.2, '#F29A3C']].forEach(function (q) { c.fillStyle = q[1]; c.beginPath(); c.ellipse(q[0] * R, top - .004 * S, .013 * S, .024 * S, .3, 0, TAU); c.fill(); });
-      [[.2, -.008, '#C8322B'], [.62, -.004, '#D8433A'], [.42, -.024, '#CF3A32']].forEach(function (q) { c.fillStyle = q[2]; c.beginPath(); c.arc(q[0] * R, top + q[1] * S, .02 * S, 0, TAU); c.fill(); });
-      c.beginPath(); c.moveTo(-R, top); c.lineTo(-R * .8, top + h); c.quadraticCurveTo(0, top + h + R * .3, R * .8, top + h); c.lineTo(R, top); c.quadraticCurveTo(0, top + R * .55, -R, top); c.closePath();
-      c.fillStyle = grad(-R, R, C.wood, C.woodD, '#BD8148'); c.fill();
-      c.strokeStyle = 'rgba(70,38,14,.75)'; c.lineWidth = .008 * S;
-      [.24, .8].forEach(function (k) { var w = R * (1 - .2 * k); c.beginPath(); c.moveTo(-w, top + h * k); c.quadraticCurveTo(0, top + h * k + R * .48, w, top + h * k); c.stroke(); });
-      c.restore();
-    }
+    function basket(H) { put('bucket', X(H), Y(H) - .004 * S, P.swing * (Math.abs(ct) > .3 ? m : .3), .86, .86, 0, PARTS.girl); }
     function arm(a) {
+      var far = !back && Z([0, 0, a.side]) < -.6, n = far ? 'armD' : 'arm', t = T[n], s = pt(a.sh), e = pt(a.el), h = pt(a.ha), w = a.side < 0 ? o.wave || 0 : 0;
       if (a.side > 0) basket(a.ha);
-      var cut = [mix(a.el[0], a.ha[0], .3), mix(a.el[1], a.ha[1], .3), mix(a.el[2], a.ha[2], .3)];
-      limb(cut, a.ha, .0175, .0135, L.skin, L.skinD);
-      c.fillStyle = L.skin; c.beginPath(); c.arc(X(a.ha), Y(a.ha), .0195 * S, 0, TAU); c.fill();
-      if (a.side < 0 && o.wave > .5) { // 張開手掌
-        var bx = X(a.ha) - X(a.el), by = Y(a.ha) - Y(a.el), an = Math.atan2(by, bx); c.strokeStyle = L.skin; c.lineCap = 'round'; c.lineWidth = .010 * S;
-        [-.75, -.3, 0, .3].forEach(function (d) { c.beginPath(); c.moveTo(X(a.ha), Y(a.ha)); c.lineTo(X(a.ha) + Math.cos(an + d) * .04 * S, Y(a.ha) + Math.sin(an + d) * .04 * S); c.stroke(); });
+      var up = w > .35; strip(n, s, e, up ? [e[0] + (e[0] - s[0]) * .5, e[1] + (e[1] - s[1]) * .5] : h, t[5], t[7], t[9], .92, up ? t[7] + 8 : 0);
+      if (up) { // 揮手：換成張開手掌的那隻手
+        var q = T.wave, base = Math.atan2(q[7] - q[5], (q[6] - q[4]) * m), now = Math.atan2(h[1] - e[1], h[0] - e[0]); put('wave', e[0], e[1], now - base);
       }
-      limb(a.el, cut, .0265, .0255, C.shirt, C.shirtD); limb(a.sh, a.el, .031, .0265, C.shirt, C.shirtD);
     }
-    /* 身體：橢圓柱，正面、側面的寬度跟著面向變；口袋、衣襟貼在表面上 */
-    function torso() {
-      var tt = th - P.shTw * .7, cT = Math.cos(tt), sT = Math.sin(tt), rows = [[.0, 1.0], [.05, .97], [.11, .90], [.17, .95], [.235, 1.06], [.275, .93], [.302, .42]];
-      function mid(y) { var k = clamp(y / .283, 0, 1.1); return [mix(P.base[0], P.chest[0], k), P.hy + y, mix(P.base[2], P.chest[2], k)]; }
-      function half(k) { return Math.hypot(L.w * k * sT, L.d * k * cT) * S; }
-      function body(from, to, y0, fill) {
-        var l = [], r = []; rows.forEach(function (q) { if (q[0] < from || q[0] > to) return; var m = mid(q[0] + y0), h = half(q[1]); l.push([X(m) - h, Y(m)]); r.push([X(m) + h, Y(m)]); });
-        c.beginPath(); var b0 = l[0], b1 = r[0]; c.moveTo(b0[0], b0[1]); c.quadraticCurveTo((b0[0] + b1[0]) / 2, b0[1] + .022 * S, b1[0], b1[1]);
-        curve(r); c.lineTo(l[l.length - 1][0], l[l.length - 1][1]); curve(l.reverse()); c.closePath(); c.fillStyle = fill; c.fill();
-      }
-      function curve(a) { for (var i = 1; i < a.length; i++) { var p = a[i - 1], q = a[i]; c.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); } var e = a[a.length - 1]; c.lineTo(e[0], e[1]); }
-      /* 貼在表面上的一塊：方位 a0～a1（0 正前方、正的是右手邊），只畫看得到的部分 */
-      function patch(a0, a1, y0, y1, k0, k1, fill, line) {
-        var pts = [], n = 6, i, seen = 0;
-        function at(a, y, k) { var f = Math.cos(a) * L.d * k, r = Math.sin(a) * L.w * k, m = mid(y), z = f * sT + r * cT; return [X(m) + (f * cT - r * sT) * S, Y(m) + z * K * .5 * S, Math.cos(a) * sT + Math.sin(a) * cT]; }
-        for (i = 0; i <= n; i++) { var q = at(mix(a0, a1, i / n), y0, k0); if (q[2] > 0) { pts.push(q); seen++; } }
-        for (i = n; i >= 0; i--) { q = at(mix(a0, a1, i / n), y1, k1); if (q[2] > 0) pts.push(q); }
-        if (seen < 2) return; c.beginPath(); pts.forEach(function (q, i) { c[i ? 'lineTo' : 'moveTo'](q[0], q[1]); }); c.closePath(); c.fillStyle = fill; c.fill();
-        if (line) { c.strokeStyle = line; c.lineWidth = .004 * S; c.stroke(); }
-      }
-      var m0 = mid(.1), h0 = half(1), x = X(m0);
-      limb([0, P.hy + .012, P.base[2]], [0, P.hy - .012, P.base[2]], .062 * mix(.86, 1.12, Math.abs(sT)), .056 * mix(.86, 1.08, Math.abs(sT)), C.pant, C.pantD); // 臀部
-      limb([P.chest[0], P.chest[1], P.chest[2]], P.head, .028, .025, L.skin, L.skinD); // 脖子
-      body(0, 1, 0, grad(x - h0, x + h0, C.vest, C.vestD, C.vestL));
-      patch(-.42, .42, .012, .283, 1, .86, C.shirt); patch(-.05, .05, .02, .27, 1.01, .88, 'rgba(120,96,58,.45)');
-      patch(-.5, .5, .03, .055, 1.01, 1.0, C.belt); patch(-.12, .12, .03, .055, 1.03, 1.02, '#C79A45');
-      [-1, 1].forEach(function (s) { patch(s * .62, s * 1.25, .03, .085, 1.01, .97, C.vestL, C.vestD); patch(s * .6, s * 1.1, .165, .21, .97, 1.02, C.vestL, C.vestD); });
-      patch(-.95, .95, .272, .304, .95, .5, C.shirt, C.shirtD);
-      if (sT < -.2) patch(Math.PI - .8, Math.PI + .8, .215, .222, 1.03, 1.03, C.vestD);
+    function torso(n0, thin) {
+      var t = T[n0], n = P.neck, b = P.base, x0 = X(n), y0 = Y(n), x1 = X(b), y1 = Y(b), a = Math.atan2(y1 - y0, x1 - x0) - Math.PI / 2;
+      put(n0, x0, y0, a - (Math.atan2(t[7] - t[5], (t[6] - t[4]) * m) - Math.PI / 2), mix(thin, 1, Math.abs(sn)), Math.hypot(x1 - x0, y1 - y0) / (Math.hypot(t[6] - t[4], t[7] - t[5]) * u));
     }
-    function head(behind) { // behind：只畫垂在身體後面的馬尾
-      var hd = th + P.step * -.03, cH = Math.cos(hd), sH = Math.sin(hd), q = P.head, x = X(q), y = Y(q) - .004 * S, rx = .058 * S, ry = .069 * S;
-      function on(a, u) { var w = Math.sqrt(1 - u * u); return [x + (Math.cos(a) * cH - Math.sin(a) * sH) * rx * w, y - u * ry, (Math.cos(a) * sH + Math.sin(a) * cH) * w]; } // 臉上的一點：方位、高低
-      var back = [x - cH * rx * .8, y - .006 * S];
-      function tail() {
-        var sw = P.pony * .012 * S - cH * (.012 + .03 * P.g.run) * S; c.fillStyle = L.hair; c.beginPath(); c.moveTo(back[0] - .014 * S, back[1] - .01 * S);
-        c.bezierCurveTo(back[0] - .034 * S + sw, back[1] + .02 * S, back[0] - .026 * S + sw * 1.6, back[1] + .07 * S, back[0] - .002 * S + sw * 1.8, back[1] + .095 * S);
-        c.bezierCurveTo(back[0] + .024 * S + sw, back[1] + .06 * S, back[0] + .024 * S + sw * .5, back[1] + .02 * S, back[0] + .012 * S, back[1] - .01 * S); c.fill();
-        c.fillStyle = C.band; c.beginPath(); c.arc(back[0], back[1] + .002 * S, .012 * S, 0, TAU); c.fill();
-      }
-      if (behind) { tail(); return; }
-      if (o.who !== 'boy' && sH > -.35 && sH <= .5) tail();
-      c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.fillStyle = grad(x - rx, x + rx, L.skin, L.skinD); c.fill();
-      if (Math.abs(cH) > .35) { var no = on(0, -.12), s = cH > 0 ? 1 : -1; if (no[2] > -.35) { c.fillStyle = L.skin; c.beginPath(); c.ellipse(no[0] + s * .002 * S, no[1], .011 * S, .009 * S, 0, 0, TAU); c.fill(); } } // 側面看得到鼻子
-      /* 頭髮：後面半圈 */
-      c.save(); c.beginPath(); c.ellipse(x, y, rx * 1.05, ry * 1.04, 0, 0, TAU); c.clip(); c.fillStyle = grad(x - rx, x + rx, L.hair, L.hairD);
-      c.beginPath();
-      if (sH < -.75) c.rect(x - rx * 1.2, y - ry * 1.2, rx * 2.4, ry * 1.95);
-      else { // 從後腦勺長到耳朵前面的髮線；正面看時髮線轉到旁邊，就看不到了
-        var e0 = on(1.65, 0), e1 = on(-1.65, 0), hl = e0[2] > e1[2] ? e0 : e1, bk = x - (cH > 0 ? 1 : -1) * rx * 1.2;
-        if (hl[2] > 0) { c.moveTo(bk, y - ry * 1.2); c.lineTo(hl[0], y - ry * 1.2); c.lineTo(hl[0], y - ry * .1); c.quadraticCurveTo(hl[0], y + ry * .55, (hl[0] + bk) / 2, y + ry * .75); c.lineTo(bk, y + ry * .75); c.closePath(); }
-      }
-      c.fill(); c.beginPath(); c.ellipse(x, y - ry * .98, rx * 1.1, ry * .62, 0, 0, TAU); c.fill();
-      if (sH > .3) [-1, 1].forEach(function (s) { if (-s * cH < -.25) return; c.beginPath(); c.ellipse(x + s * rx * 1.0 - cH * rx * .3, y - ry * .25, rx * (o.who === 'boy' ? .17 : .24), ry * (o.who === 'boy' ? .6 : .95), 0, 0, TAU); c.fill(); });
-      c.restore();
-      /* 五官：畫在臉的表面，轉頭就跟著轉 */
-      var blink = ((o.t || 0) % 3.7) < .12;
-      [-1, 1].forEach(function (s) {
-        var e = on(s * .42, .0), b = on(s * .44, .22), ck = on(s * .7, -.35);
-        if (ck[2] > .25) { c.fillStyle = 'rgba(226,120,96,.32)'; c.beginPath(); c.ellipse(ck[0], ck[1], .011 * S * ck[2], .008 * S, 0, 0, TAU); c.fill(); }
-        if (e[2] < .12) return; c.fillStyle = '#2B1C15'; c.beginPath(); c.ellipse(e[0], e[1], .0068 * S * mix(.6, 1, e[2]), (blink ? .0012 : .0086) * S, 0, 0, TAU); c.fill();
-        if (!blink) { c.fillStyle = '#fff'; c.beginPath(); c.arc(e[0] + .002 * S, e[1] - .003 * S, .0022 * S, 0, TAU); c.fill(); }
-        c.strokeStyle = L.hair; c.lineWidth = (o.who === 'boy' ? .0062 : .0045) * S; c.lineCap = 'round'; c.beginPath(); c.moveTo(b[0] - .01 * S * e[2], b[1] + .001 * S); c.quadraticCurveTo(b[0], b[1] - .004 * S, b[0] + .01 * S * e[2], b[1] + .001 * S); c.stroke();
-      });
-      var m0 = on(-.36, -.46), m1 = on(.36, -.46), mm = on(0, -.62);
-      if (mm[2] > .05) { var ml = m0[2] > 0 ? m0 : on(-.05, -.48), mr = m1[2] > 0 ? m1 : on(.05, -.48); c.fillStyle = '#fff'; c.strokeStyle = '#A44A3A'; c.lineWidth = .004 * S; c.beginPath(); c.moveTo(ml[0], ml[1]); c.quadraticCurveTo(mm[0], mm[1] + .012 * S, mr[0], mr[1]); c.closePath(); c.fill(); c.stroke(); }
-      [-1, 1].forEach(function (s) { var e = on(s * 1.62, -.08); if (e[2] > -.1 && Math.abs(sH) < .97 || sH > .5) { c.fillStyle = L.skinD; c.beginPath(); c.ellipse(e[0], e[1], .008 * S, .013 * S, 0, 0, TAU); c.fill(); c.fillStyle = L.skin; c.beginPath(); c.ellipse(e[0], e[1], .006 * S, .010 * S, 0, 0, TAU); c.fill(); } });
-      if (o.who !== 'boy' && sH <= -.35) tail();
-      /* 帽子 */
-      var by = y - .038 * S, tilt = cH * .06;
-      c.save(); c.translate(x + cH * .004 * S, by); c.rotate(tilt);
-      c.fillStyle = 'rgba(60,34,14,.28)'; c.beginPath(); c.ellipse(0, .008 * S, rx * 1.05, .016 * S, 0, 0, Math.PI); c.fill();
-      c.beginPath(); c.ellipse(0, 0, .100 * S, .025 * S, 0, 0, TAU); c.fillStyle = grad(-.09 * S, .09 * S, C.hat, C.hatD, '#F0D08E'); c.fill();
-      c.beginPath(); c.moveTo(-.061 * S, 0); c.bezierCurveTo(-.060 * S, -.05 * S, -.044 * S, -.073 * S, 0, -.074 * S); c.bezierCurveTo(.044 * S, -.073 * S, .060 * S, -.05 * S, .061 * S, 0); c.quadraticCurveTo(0, .02 * S, -.061 * S, 0);
-      c.fillStyle = grad(-.061 * S, .061 * S, C.hat, C.hatD, '#F0D08E'); c.fill();
-      c.beginPath(); c.moveTo(-.061 * S, -.002 * S); c.quadraticCurveTo(0, .018 * S, .061 * S, -.002 * S); c.lineTo(.0595 * S, -.022 * S); c.quadraticCurveTo(0, -.004 * S, -.0595 * S, -.022 * S); c.closePath(); c.fillStyle = C.band; c.fill();
-      c.restore();
+    function head() {
+      var n = P.neck, x = X(n), y = Y(n) + .008 * S, a = (.035 * P.g.run + P.step * .012) * m, hx;
+      function tail(x, y, r) { put('tail', x, y, (P.pony * .10 + .32 * P.g.run + r) * m); }
+      if (back) { put('headB', x, y, a); if (T.tail) tail(x, y - .075 * S, -.55); return; }
+      if (T.tail) { hx = -(T.head[4] - TAIL[0]) * u * m; tail(x + hx, y - TAIL[1] * u, 0); }
+      put('head', x, y, a);
     }
     P.leg.forEach(function (l) { add(-.2 + Z([0, 0, l.hip[2] - P.base[2]]) + Z([l.ank[0], 0, 0]) * .2, function () { leg(l); }); });
-    add(0, torso); add(sn < -.5 ? .02 : .05, function () { head(); }); if (o.who !== 'boy' && Math.sin(th + P.step * -.03) > .5) add(-.05, function () { head(true); });
-    P.arm.forEach(function (a) { var z = Z([(a.el[0] + a.ha[0]) / 2 - P.chest[0], 0, (a.sh[2] + a.ha[2]) / 2 - P.chest[2]]); add(z > 0 ? .1 + z : -.6 + z, function () { arm(a); }); });
+    add(-9, function () { torso('pelvis', .56); }); add(0, function () { torso(back ? 'torsoB' : 'torso', .78); }); add(.05, head);
+    P.arm.forEach(function (a) { var z = Z([(a.el[0] + a.ha[0]) / 2 - P.chest[0], 0, (a.sh[2] + a.ha[2]) / 2 - P.chest[2]]); add(z > (back ? -.02 : 0) || o.wave > .35 && a.side < 0 ? .04 + z * .01 : -.6 + z, function () { arm(a); }); });
     list.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (x) { x[1](); });
+    return true;
   }
-  root.Figure = { draw: draw, gait: gait, pose: pose, K: K };
+  root.Figure = { draw: draw, load: sheet, gait: gait, pose: pose, K: K };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Figure;
 })(typeof window !== 'undefined' ? window : globalThis);
