@@ -18,8 +18,7 @@
   var NREG = ZONES.filter(function (z) { return !z.boss; }).length;
   var USE = LAWN_PRIO.slice(0, Math.min(NREG, LAWN_PRIO.length)).sort(function (a, b) { return a - b; });
   function slot(i) { return i < USE.length ? USE[i] : i; }
-  function bossImg(z) { return 'images/park/boss' + bossNo(z) + '.webp'; } // Codex 畫好前先用 .svg
-  function bossErr(z) { return "this.onerror=null;this.src='images/park/boss" + bossNo(z) + ".svg'"; }
+  function bossImg(z) { return 'images/park/boss' + bossNo(z) + '.webp'; }
   function img(z, kind) { return 'images/animals/' + z.animal + '-' + kind + '.webp'; }
   function imgTag(z, kind, cls) { return '<img class="' + cls + '" src="' + img(z, kind) + '" alt="" onerror="this.remove()">'; }
   function unitOf(z) { return App.UNITS.filter(function (u) { return String(u.id) === z.id; })[0]; }
@@ -32,10 +31,25 @@
   /* ---------- 飼養員在樂園裡走路 ----------
      ROADS：底圖上的步道（地圖座標 1600×1000），點和點之間連線就是可以走的路。
      STOPS：第 i 塊草地前面，飼養員停下來的地方 [接到哪個路口, x, y]。
-     點一個區域：飼養員從現在的位置（一開始在門口，玩完遊戲就在剛剛那一區）沿著步道走過去，走到了才打開那一區。 */
-  var ROADS = { pl: [610, 965], pr: [990, 965], gate: [800, 955], arch: [800, 800], gl: [640, 785], gr: [960, 785], l1: [480, 760], l2: [405, 700], l3: [440, 625], lj: [560, 575], l4: [600, 505], x: [800, 560], fs: [800, 490], fw: [635, 425], fn: [800, 315], fe: [965, 425], l5: [450, 470], l6: [430, 400], l7: [470, 320], l8: [560, 290], nw: [650, 225], l9: [560, 180], l10: [430, 205], r1: [1060, 760], r2: [1100, 690], r3: [1100, 610], r4: [1110, 520], r5: [1150, 455], b2: [1047, 372], r6: [1120, 355], r7: [1210, 320], r8: [1300, 275], r9: [1450, 350], r10: [1350, 410], ub: [900, 212], t1: [1000, 205], t2: [1045, 165], c: [805, 690], fnw: [690, 345], fne: [910, 345] };
-  var PATHS = 'gate-pl gate-pr gate-arch arch-gl arch-gr gl-l1 l1-l2 l2-l3 l3-lj lj-l4 l4-fw x-fs fs-fw fs-fe lj-l5 l5-l6 l6-l7 l7-l8 l8-nw nw-fn nw-l9 l9-l10 l10-l7 gr-r1 r1-r2 r2-r3 r3-r4 r4-r5 r5-r6 fe-b2 b2-r6 r6-r7 r7-r8 r8-r9 r10-r5 fn-ub ub-t1 t1-t2 arch-c c-x fw-fnw fnw-fn fe-fne fne-fn r9-r10'.split(' ').map(function (e) { return e.split('-'); });
-  var STOPS = [['l2', 385, 668], ['r2', 1165, 680], ['l6', 385, 425], ['r4', 1165, 530], ['lj', 520, 565], ['r9', 1420, 410], ['l7', 505, 385], ['r7', 1245, 345], ['fn', 875, 305], ['l7', 505, 304], ['r8', 1330, 290], ['l10', 407, 209], ['t2', 1090, 185]];
+     點一個區域：飼養員從現在的位置（一開始在大門裡面，玩完遊戲就在剛剛那一區）沿著步道走過去，走到了才打開那一區。 */
+  var ROADS = {}, PATHS = [];
+  [ // 一行是一段步道：「名字:x,y」是新的點，只有名字的是接到前面的點
+    'gate:795,690 c1:810,655 c2:785,612 c3:755,575 x:778,532 fs:785,500',
+    'c3 m1:690,570 m2:625,582 lj:562,606',
+    'lj a1:551,645 a2:512,674 a3:455,688 a4:425,707 l2:405,738',
+    'lj e1:515,595 e2:455,577 e3:395,565 e4:362,543 e5:362,515 e6:385,497',
+    'fs f1:700,498 f2:652,480 f3:615,450 f4:585,440 f5:530,443 f6:475,435 l6:432,412',
+    'fs p0:785,467 p1:715,445 p2:687,410 p3:685,372 p4:676,344 n1:625,322 n2:575,298 n3:515,300 n4:470,285 n5:440,262 n6:436,230 n7:425,198 n8:430,178 n9:478,180',
+    'p3 p5:712,343 fn:755,322 k1:810,307 k2:860,297 k3:852,222 ub:900,201 k4:960,208 t1:1000,204 t2:1047,190 t3:1046,160',
+    'p0 p6:855,445 p7:885,410 p8:885,372 p9:860,343 k1',
+    'fs g1:880,485 g2:940,472 g3:982,440 g4:994,408 g5:988,374 b2:1040,358 h1:1090,368 h2:1130,362 h3:1180,346 h4:1207,336 h5:1288,292 h6:1315,312 h7:1360,322 h8:1435,328 h9:1470,346 r9:1464,370 h10:1425,388 h11:1380,405 h12:1360,433 h13:1368,466 h14:1410,490 h15:1443,510',
+    'c2 q1:885,612 q2:945,594 q3:1000,622 q4:1060,634 q5:1102,628 q6:1138,598 q7:1137,565 q8:1112,537',
+    'q5 r1:1120,658 r2:1100,686 r3:1076,716 r4:1080,750'
+  ].forEach(function (line) {
+    var last = null;
+    line.split(' ').forEach(function (p) { var m = p.split(':'), xy = m[1] && m[1].split(','); if (xy) ROADS[m[0]] = [+xy[0], +xy[1]]; if (last) PATHS.push([last, m[0]]); last = m[0]; });
+  });
+  var STOPS = [['a4', 425, 707], ['r2', 1100, 690], ['l6', 432, 412], ['q6', 1138, 590], ['e2', 455, 577], ['h12', 1362, 440], ['f5', 530, 443], ['h4', 1207, 336], ['fn', 755, 322], ['n3', 515, 300], ['h6', 1310, 308], ['n7', 425, 200], ['t2', 1047, 180]];
   var ADJ = {};
   PATHS.forEach(function (e) {
     var a = ROADS[e[0]], b = ROADS[e[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -55,10 +69,10 @@
   function nearest(x, y) { var best = 'gate', bd = Infinity; for (var k in ROADS) { var d = Math.hypot(ROADS[k][0] - x, ROADS[k][1] - y); if (d < bd) { bd = d; best = k; } } return best; }
   /* 兩座城堡位於最深處的瀑布兩側，複習設施留在下方草坪。 */
   var BOSS = [[605, 174, 212], [1005, 174, 212]];
-  var BOSS_STOPS = [['nw', 663, 228], ['t1', 968, 228]];
+  var BOSS_STOPS = [['n2', 575, 298], ['k4', 962, 212]];
   function bossNo(z) { return +z.id.replace('boss', '') || 1; }
   function stopOf(zid) { var z = byId[zid]; if (z && z.boss) return BOSS_STOPS[(bossNo(z) - 1) % 2]; var i = ZONES.indexOf(z); return STOPS[slot(i < 0 ? 0 : i) % STOPS.length]; }
-  var W = { x: 800, y: 905, node: 'gate', left: false, anim: null };
+  var W = { x: 795, y: 690, node: 'gate', anim: null, v: 0, phase: 0, dir: 1.2, wave: 0 }; // v 速度（身高／秒）、phase 步態、dir 面向
   var INSTANT = /[?&](debug|nowalk)/.test(location.search) && !/[?&]walk/.test(location.search); // 測試網址不走路，直接打開
 
   /* 設施圖的位置：設施底下的草地平台中心（圖高 78% 的地方）對準草地中心；越下面（越近）畫在越前面 */
@@ -90,7 +104,7 @@
       if (z.boss) {
         var f0 = fx(z);
         html += '<a class="zone zone-boss' + f0.cls + '" role="button" tabindex="0" data-zone="' + esc(z.id) + '" style="' + f0.style + 'left:' + (bx[0] / MW * 100) + '%;top:' + (bx[1] / MH * 100) + '%;width:' + (bx[2] / MW * 100) + '%;height:' + (bx[3] / MH * 100) + '%">' +
-          '<img class="ztile" src="' + bossImg(z) + '" alt="" onerror="' + bossErr(z) + '">' +
+          '<img class="ztile" src="' + bossImg(z) + '" alt="">' +
           f0.spark + '<span class="zlabel"><span class="zname">' + esc(z.name) + '</span><span class="zrow"><span class="zstar">⭐ ' + zoneStars(z) + '</span></span></span></a>';
         return;
       }
@@ -110,7 +124,7 @@
     });
     var first = !box.firstChild, sl = box.scrollLeft, st = box.scrollTop;
     box.innerHTML = '<div class="park-in' + (first ? ' enter' : '') + '"><img class="park-art" src="images/park/bg.webp" alt="" draggable="false">' + html + petsHTML() +
-      '<div class="walker" id="walker" aria-hidden="true"><div class="wk-flip">' + App.keeperImg(App.keeperOf(), '', 'data-keeper') + '</div></div></div>';
+      '<div class="walker" id="walker" aria-hidden="true"><canvas></canvas></div></div>';
     fit(); placeWalker(); placePets();
     if (first) setTimeout(function () { fit(); box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2; box.scrollTop = (box.scrollHeight - box.clientHeight) / 2; }, 0);
     else { box.scrollLeft = sl; box.scrollTop = st; }
@@ -141,8 +155,25 @@
   function placeWalker() {
     var w = $('walker'); if (!w) return;
     w.style.left = (W.x / MW * 100) + '%'; w.style.top = (W.y / MH * 100) + '%';
-    w.classList.toggle('left', W.left); w.classList.toggle('walking', !!W.anim);
+    drawWalker();
   }
+  /* 飼養員（js/walker.js）：走路時每一格都畫；站著時一秒畫 20 次（呼吸、眨眼、揮手） */
+  var TALL = 130, FACE = 1.2, calmW = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; // TALL：身高（地圖座標）
+  function drawWalker() {
+    var w = $('walker'), cv = w && w.querySelector('canvas'), S = w ? w.clientHeight : 0; if (!S) return;
+    var d = Math.max(1.5, Math.min(window.devicePixelRatio || 1, 2)), n = Math.round(S * 1.4 * d);
+    if (cv.width !== n) cv.width = cv.height = n;
+    var c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, n, n); c.translate(S * .7, S * 1.2);
+    window.Figure.draw(c, S, { who: App.keeperOf(), dir: W.dir, phase: W.phase, v: W.v, t: calmW ? 1 : performance.now() / 1000, wave: W.wave });
+  }
+  function turnTo(a, dt) { var d = Math.atan2(Math.sin(a - W.dir), Math.cos(a - W.dir)); W.dir += d * (1 - Math.exp(-dt * 9)); }
+  var waveEnd = 0;
+  setInterval(function () {
+    if (W.anim || document.hidden || $('map').hidden) return;
+    if (calmW) { drawWalker(); return; }
+    var on = performance.now() < waveEnd; W.wave += ((on ? 1 : 0) - W.wave) * .3; if (W.wave < .01) W.wave = 0;
+    turnTo(on ? Math.PI / 2 : FACE, .05); drawWalker();
+  }, calmW ? 500 : 50);
   /* 鏡頭跟著飼養員 */
   function follow(snap) {
     var box = $('park'), pin = box.firstChild; if (!pin) return;
@@ -150,28 +181,39 @@
     if (snap) { box.scrollLeft = tx; box.scrollTop = ty; return; }
     box.scrollLeft += (tx - box.scrollLeft) * .12; box.scrollTop += (ty - box.scrollTop) * .12;
   }
+  function round(p) { // 每個轉角前後切掉一小段
+    var out = [p[0]];
+    for (var i = 1; i < p.length - 1; i++) [p[i - 1], p[i + 1]].forEach(function (q) {
+      var d = Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), k = Math.min(.33, 26 / d); out.push([p[i][0] + (q[0] - p[i][0]) * k, p[i][1] + (q[1] - p[i][1]) * k]);
+    });
+    out.push(p[p.length - 1]); return out;
+  }
   function walkTo(zid) {
     var st = stopOf(zid), pts = [[W.x, W.y]], start = W.node || nearest(W.x, W.y);
     if (W.at === zid && !W.anim) { openZone(zid); return; }
+    if (W.anim && W.anim.zid === zid) { cancelAnimationFrame(W.anim.raf); W.anim.arrive(); follow(true); return; } // 再點一次：不等了，直接到
     if (W.anim) { cancelAnimationFrame(W.anim.raf); start = nearest(W.x, W.y); }
     route(start, st[0]).forEach(function (k) { pts.push(ROADS[k]); });
     pts.push([st[1], st[2]]);
     pts = pts.filter(function (p, i) { return !i || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > 2; });
     W.at = null; W.node = null;
-    var arrive = function () { W.anim = null; W.x = st[1]; W.y = st[2]; W.at = zid; W.node = st[0]; placeWalker(); openZone(zid); };
+    var arrive = function () { W.anim = null; W.v = 0; W.x = st[1]; W.y = st[2]; W.at = zid; W.node = st[0]; placeWalker(); openZone(zid); };
     if (INSTANT || pts.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) { arrive(); follow(true); return; }
-    var lens = [], total = 0;
-    for (var i = 1; i < pts.length; i++) { var d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); lens.push(d); total += d; }
-    var speed = Math.max(380, total / 3.2), t0 = null; // 最久大約 3 秒
-    W.anim = { zid: zid, raf: 0 };
+    for (var r = 0; r < 2; r++) pts = round(pts); // 轉角磨圓，走起來像真的在轉彎
+    var KY = window.Figure.K, lens = [], total = 0; // 往上、往下走比較遠（斜上方看下去，前後被壓扁了）
+    for (var i = 1; i < pts.length; i++) { var d = Math.hypot(pts[i][0] - pts[i - 1][0], (pts[i][1] - pts[i - 1][1]) / KY) / TALL; lens.push(d); total += d; }
+    var top = Math.max(1.2, Math.min(2.6, total / 2.8)), done = 0, seg = 0, before = 0, last = null; // 近的用走的，遠的小跑步
+    W.wave = 0; waveEnd = 0;
+    W.anim = { zid: zid, raf: 0, arrive: arrive };
     var step = function (ts) {
-      if (t0 === null) t0 = ts;
-      var go = (ts - t0) / 1000 * speed;
-      if (go >= total) { arrive(); return; }
-      for (var j = 0; j < lens.length && go > lens[j]; j++) go -= lens[j];
-      var a = pts[j], b = pts[j + 1], f = go / lens[j];
-      if (Math.abs(b[0] - a[0]) > 3) W.left = b[0] < a[0];
+      var dt = last === null ? 0 : Math.min((ts - last) / 1000, .05); last = ts;
+      W.v = Math.min(top, W.v + dt * 5, Math.sqrt(2 * 4 * Math.max(0, total - done)) + .15); // 慢慢加速，快到了慢慢停
+      W.phase = (W.phase + window.Figure.gait(W.v).cad * dt) % 1; done += W.v * dt;
+      if (done >= total) { arrive(); return; }
+      while (done > before + lens[seg]) before += lens[seg++];
+      var a = pts[seg], b = pts[seg + 1], f = (done - before) / lens[seg];
       W.x = a[0] + (b[0] - a[0]) * f; W.y = a[1] + (b[1] - a[1]) * f;
+      turnTo(Math.atan2((b[1] - a[1]) / KY, b[0] - a[0]), dt);
       placeWalker(); follow();
       W.anim.raf = requestAnimationFrame(step);
     };
@@ -192,7 +234,7 @@
     if (z.boss) { /* 魔王大富翁：沒有動物，顯示城堡 */
       ['zone-bar', 'zone-food', 'zone-feed'].forEach(function (id) { $(id).hidden = true; });
       $('ov-zone').classList.remove('secret'); ani.hidden = false;
-      ani.onerror = function () { ani.onerror = null; ani.src = 'images/park/boss' + bossNo(z) + '.svg'; }; ani.src = bossImg(z);
+      ani.onerror = null; ani.src = bossImg(z);
       $('zone-hint').textContent = '魔王關！' + unitOf(z).members.map(function (m) { return m.name; }).join('、') + '的題目一起出。打倒魔王，這幾區的小動物都能拿到糧食！';
       return;
     }
@@ -452,7 +494,7 @@
   /* 飼養員：每次打開網站，地圖出來後跟大家打招呼（測試網址 ?debug、?nokeeper 不出現） */
   $('keeper-ok').onclick = function () {
     App.hide('ov-keeper'); if ('speechSynthesis' in window) speechSynthesis.cancel();
-    follow(true); var w = $('walker'); if (w) { w.classList.remove('wave'); void w.offsetWidth; w.classList.add('wave'); } // 飼養員在門口等大家
+    follow(true); waveEnd = performance.now() + 2600; // 飼養員在門口等大家
   };
   if (!/[?&](debug|nokeeper)/.test(location.search)) {
     setTimeout(function () {
